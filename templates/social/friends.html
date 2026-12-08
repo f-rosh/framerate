@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Friends — FrameRate{% endblock %}
+
+{% block content %}
+<div class="hm-head">
+    <h1 class="cl-heading mb-0">Friends</h1>
+    <span class="text-muted small">Follow people. When you both follow each other, you become friends!</span>
+</div>
+
+<div class="c-feed-bar mt-3">
+    <div class="c-tabs">
+        <a href="?tab=friends" class="{% if tab == 'friends' %}active{% endif %}">Friends <small>{{ counts.friends }}</small></a>
+        <a href="?tab=following" class="{% if tab == 'following' %}active{% endif %}">Following <small>{{ counts.following }}</small></a>
+        <a href="?tab=followers" class="{% if tab == 'followers' %}active{% endif %}">Followers <small>{{ counts.followers }}</small></a>
+        <a href="?tab=find" class="{% if tab == 'find' %}active{% endif %}">Find people</a>
+    </div>
+    {% if tab == 'find' %}
+    <form method="get" class="cl-search m-0">
+        <input type="hidden" name="tab" value="find">
+        <span class="material-icons cl-search-icon">search</span>
+        <input type="search" name="q" value="{{ q }}" placeholder="Search by username…" aria-label="Search people" autocomplete="off">
+    </form>
+    {% endif %}
+</div>
+
+{% if suggestions_label %}<p class="text-muted small mb-2">{{ suggestions_label }}</p>{% endif %}
+
+<div class="fr-list">
+    {% for u in people %}
+        {% include "social/_user_row.html" %}
+    {% empty %}
+        <div class="c-empty">
+            <span class="material-icons">group_off</span>
+            {% if tab == 'find' and q %}<p>No one found for “{{ q }}”.</p>
+            {% elif tab == 'find' %}<p>No one to suggest yet.</p>
+            {% elif tab == 'friends' %}<p>No friends yet. Follow people — when they follow you back, they show up here.</p>
+            {% elif tab == 'following' %}<p>You're not following anyone yet.</p>
+            {% else %}<p>No followers yet.</p>{% endif %}
+            {% if tab != 'find' %}<a href="?tab=find" class="btn btn-warning btn-sm">Find people</a>{% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

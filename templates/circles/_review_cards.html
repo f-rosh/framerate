@@ -1,0 +1,94 @@
+{% for review in reviews %}
+<article class="cr-card" id="review-{{ review.id }}" data-review-id="{{ review.id }}">
+    <div class="cr-main">
+        <div class="cr-head">
+            {% if review.user.profile.avatar %}
+                <img class="fr-avatar fr-avatar-lg" src="{{ review.user.profile.avatar }}" alt="">
+            {% else %}
+                <span class="fr-avatar fr-avatar-lg fr-avatar-default"><span class="material-icons">person</span></span>
+            {% endif %}
+            <div class="cr-title">
+                <a href="{% url 'profile' review.user.username %}" class="cr-user">@{{ review.user.username }}</a>
+                <span class="text-muted">posted a review for</span>
+                <a href="{% url 'movie_detail' review.movie.tmdb_id %}" class="cr-movie">{{ review.movie.title }}</a>
+                <div class="cr-date">{{ review.created_at|date:"M j, Y" }}
+                    {% if review.circle and not in_circle %}
+                        · <a class="circle-badge text-decoration-none" href="{% url 'circle_detail' review.circle.slug %}">{{ review.circle.name }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="cr-stars" aria-label="{{ review.rating }} out of 5">
+            {% for i in "12345" %}
+                <span class="material-icons {% if forloop.counter <= review.rating %}on{% endif %}">{% if forloop.counter <= review.rating %}star{% else %}star_border{% endif %}</span>
+            {% endfor %}
+        </div>
+
+        <p class="cr-body">{{ review.body|truncatewords:60 }}</p>
+
+        {% if show_ratio %}
+            {% with total=review.likes_n|add:review.dislikes_n %}
+            {% if total %}
+            <div class="cr-ratio" title="{{ review.likes_n }} likes / {{ review.dislikes_n }} dislikes">
+                <div class="cr-ratio-bar"><span style="width: {% widthratio review.likes_n total 100 %}%"></span></div>
+                <small>{% widthratio review.likes_n total 100 %}% like · {{ total }} vote{{ total|pluralize }}</small>
+            </div>
+            {% endif %}
+            {% endwith %}
+        {% endif %}
+
+        <div class="cr-foot">
+            {% if user.is_authenticated %}
+                <button type="button" class="vote-btn {% if review.my_vote == 'like' %}is-like{% endif %}"
+                        data-type="like" title="Like">
+                    <span class="material-icons">thumb_up</span><span class="n">{{ review.likes_n }}</span>
+                </button>
+                <button type="button" class="vote-btn {% if review.my_vote == 'dislike' %}is-dislike{% endif %}"
+                        data-type="dislike" title="Dislike">
+                    <span class="material-icons">thumb_down</span><span class="n">{{ review.dislikes_n }}</span>
+                </button>
+            {% else %}
+                <a class="vote-btn" href="{% url 'login' %}?next={{ request.path }}" title="Log in to vote">
+                    <span class="material-icons">thumb_up</span><span class="n">{{ review.likes_n }}</span>
+                </a>
+                <a class="vote-btn" href="{% url 'login' %}?next={{ request.path }}" title="Log in to vote">
+                    <span class="material-icons">thumb_down</span><span class="n">{{ review.dislikes_n }}</span>
+                </a>
+            {% endif %}
+            <a class="cr-link" href="{% url 'review_detail' review.id %}">
+                <span class="material-icons">chat_bubble_outline</span>{{ review.comments.count }}
+            </a>
+            <a class="cr-link ms-auto" href="{% url 'review_detail' review.id %}">Read full review →</a>
+            {% if is_founder %}
+                <form method="post" action="{% url 'circle_untag' circle.slug review.id %}"
+                      onsubmit="return confirm('Remove this review from the circle? It stays on the movie page.');">
+                    {% csrf_token %}
+                    <button class="cr-mod" title="Remove from circle"><span class="material-icons">delete_outline</span></button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="cr-poster">
+        <a href="{% url 'movie_detail' review.movie.tmdb_id %}" class="cr-poster-link">
+            {% if review.movie.poster_url %}
+                <img src="{{ review.movie.poster_url }}" alt="{{ review.movie.title }}" loading="lazy">
+            {% else %}
+                <span class="cr-poster-empty"><span class="material-icons">movie</span></span>
+            {% endif %}
+        </a>
+        {% if user.is_authenticated %}
+            <button type="button" class="wl-btn wl-corner {% if review.in_watchlist %}is-on{% endif %}"
+                    data-tmdb="{{ review.movie.tmdb_id }}"
+                    title="{% if review.in_watchlist %}Remove from watchlist{% else %}Add to watchlist{% endif %}">
+                <span class="material-icons">{% if review.in_watchlist %}bookmark{% else %}bookmark_border{% endif %}</span>
+            </button>
+        {% else %}
+            <a class="wl-btn wl-corner" href="{% url 'login' %}?next={{ request.path }}" title="Log in to save to your watchlist">
+                <span class="material-icons">bookmark_border</span>
+            </a>
+        {% endif %}
+    </div>
+</article>
+{% endfor %}

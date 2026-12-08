@@ -1,12 +1,14 @@
 import requests
 import time
 from django.conf import settings
+from django.core.cache import cache
 from .models import Movie
 
 TMDB_BASE_URL = 'https://api.themoviedb.org/3'
 TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w500'
 TMDB_IMAGE_SMALL = 'https://image.tmdb.org/t/p/w92'
 TMDB_IMAGE_TRENDING = 'https://image.tmdb.org/t/p/w300'
+TMDB_BACKDROP = 'https://image.tmdb.org/t/p/w1280'
 
 
 def _tmdb_get(url, params, retries=2, timeout=10):
@@ -54,6 +56,47 @@ def get_trending_movies(limit=12):
         return data.get('results', [])[:limit] if data else []
     except (requests.RequestException, TypeError):
         return []
+
+
+def get_trending_banner(limit=5):
+    """Trending movies with backdrop, poster, overview, runtime and rating,
+    for the home page carousel. Cached 30 min (and a failed lookup is cached
+    for 1 min so a TMDb outage doesn't slow every page load)."""
+    key = 'home_trending_banner_v1'
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+
+    items = []
+    for m in get_trending_movies(limit=limit + 3):
+        if not (m.get('backdrop_path') or m.get('poster_path')):
+            continue
+        runtime = None
+        try:
+            detail = _tmdb_get(
+                f'{TMDB_BASE_URL}/movie/{m["id"]}',
+                params={'api_key': settings.TMDB_API_KEY, 'language': 'en-US'},
+                retries=1, timeout=5,
+            )
+            runtime = (detail or {}).get('runtime') or None
+        except (requests.RequestException, TypeError):
+            pass
+        items.append({
+            'id': m['id'],
+            'title': m.get('title', ''),
+            'overview': m.get('overview', ''),
+            'year': (m.get('release_date') or '')[:4],
+            'release_date': m.get('release_date') or '',
+            'runtime': runtime,
+            'rating': round(m.get('vote_average') or 0, 1),
+            'poster': TMDB_IMAGE_BASE + m['poster_path'] if m.get('poster_path') else '',
+            'backdrop': TMDB_BACKDROP + m['backdrop_path'] if m.get('backdrop_path') else '',
+        })
+        if len(items) >= limit:
+            break
+
+    cache.set(key, items, 60 * 30 if items else 60)
+    return items
 
 
 def get_movie_detail(tmdb_id):

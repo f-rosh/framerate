@@ -1,0 +1,21 @@
+<div class="fr-row">
+    <a href="{% url 'profile' u.username %}" class="fr-row-main">
+        {% if u.profile.avatar %}
+            <img class="fr-avatar fr-avatar-lg" src="{{ u.profile.avatar }}" alt="">
+        {% else %}
+            <span class="fr-avatar fr-avatar-lg fr-avatar-default"><span class="material-icons">person</span></span>
+        {% endif %}
+        <div class="fr-row-text">
+            <div class="fr-row-name">@{{ u.username }}
+                {% if u.is_friend %}<span class="fr-badge">Friends</span>
+                {% elif u.follows_me %}<span class="fr-badge fr-badge-soft">Follows you</span>{% endif %}
+            </div>
+            {% if u.profile.bio %}<div class="fr-row-bio">{{ u.profile.bio|truncatechars:90 }}</div>{% endif %}
+        </div>
+    </a>
+    {% if u.can_follow %}
+        {% include "social/_follow_button.html" with target=u following=u.i_follow friend=u.is_friend %}
+    {% else %}
+        <span class="small text-muted">Not accepting followers</span>
+    {% endif %}
+</div>

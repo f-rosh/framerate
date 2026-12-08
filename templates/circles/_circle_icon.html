@@ -1,0 +1,6 @@
+{% comment %}Round circle icon. Usage: include with circle=... and size="md|lg"{% endcomment %}
+{% if circle.icon_url %}
+    <img class="ci ci-{{ size|default:'md' }}" src="{{ circle.icon_url }}" alt="" loading="lazy">
+{% else %}
+    <span class="ci ci-{{ size|default:'md' }} ci-default">{{ circle.initial }}</span>
+{% endif %}

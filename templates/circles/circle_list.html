@@ -1,66 +1,119 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Circles — FrameRate{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="text-warning mb-0">Circles</h2>
+
+<!-- ===== Your circles ===== -->
+<section class="cl-section">
+    <h1 class="cl-heading">{% if user.is_authenticated %}Your circles{% else %}Circles{% endif %}</h1>
+
     {% if user.is_authenticated %}
-        <a href="{% url 'circle_create' %}" class="btn btn-warning btn-sm">
-            <span class="material-icons align-middle" style="font-size: 18px;">add</span>
-            New Circle
-        </a>
-    {% endif %}
-</div>
-
-<p class="text-muted mb-4">
-    Circles are themed movie communities — built around a genre, director,
-    actor, or franchise. Join one to tag your reviews into it.
-</p>
-
-{% if circles %}
-<div class="row">
-    {% for circle in circles %}
-    <div class="col-md-6 mb-3">
-        <div class="card bg-dark border-secondary h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <a href="{% url 'circle_detail' circle.slug %}" class="text-warning text-decoration-none">
-                        <h5 class="mb-1">{{ circle.name }}</h5>
-                    </a>
-                    <span class="badge bg-secondary text-capitalize">{{ circle.topic_type }}</span>
+        <div class="cl-mine">
+            {% for c in my_circles %}
+            <a class="cl-mine-card" href="{% url 'circle_detail' c.slug %}">
+                {% include "circles/_circle_icon.html" with circle=c size="lg" %}
+                <div class="cl-mine-text">
+                    <div class="cl-mine-name">{{ c.name }}</div>
+                    {% if c.activity %}
+                        <div class="cl-activity">
+                            <span class="material-icons">{% if c.activity.kind == 'message' %}forum{% else %}star{% endif %}</span>
+                            <span class="cl-activity-text">
+                                <strong>{{ c.activity.user }}</strong>{% if c.activity.kind == 'message' %}: {{ c.activity.text|truncatechars:70 }}{% else %} {{ c.activity.text|truncatechars:60 }}{% endif %}
+                            </span>
+                        </div>
+                        <div class="cl-when">{% if c.activity.fresh %}just now{% else %}{{ c.activity.when|timesince }} ago{% endif %}</div>
+                    {% else %}
+                        <div class="cl-activity cl-quiet">No activity yet — be the first.</div>
+                    {% endif %}
                 </div>
-                <p class="text-muted small mb-2">{{ circle.topic_value }}</p>
-                {% if circle.description %}
-                    <p class="text-light small">{{ circle.description|truncatewords:24 }}</p>
-                {% endif %}
-                <div class="d-flex align-items-center gap-3 mt-2">
-                    <span class="text-muted small">
-                        <span class="material-icons align-middle" style="font-size: 16px;">group</span>
-                        {{ circle.member_count }}
-                    </span>
-                    <span class="text-muted small">
-                        <span class="material-icons align-middle" style="font-size: 16px;">rate_review</span>
-                        {{ circle.review_set.count }}
-                    </span>
-                    {% if circle.id in user_circle_ids %}
-                        <span class="circle-badge ms-auto">Joined</span>
+            </a>
+            {% endfor %}
+
+            <!-- "+" tile: jumps to the join list -->
+            <a class="cl-add" href="#browse" id="cl-add" title="Join another circle">
+                <span class="cl-add-circle"><span class="material-icons">add</span></span>
+                <span class="cl-add-label">Join a circle</span>
+            </a>
+        </div>
+
+        {% if not my_circles %}
+            <p class="cl-hint">You haven't joined any circles yet. Pick one below to start posting your reviews into it.</p>
+        {% endif %}
+    {% else %}
+        <p class="cl-hint">
+            Circles are themed movie communities — built around a genre, director, actor or franchise.
+            <a href="{% url 'login' %}?next={{ request.path }}">Log in</a> or
+            <a href="{% url 'signup' %}">sign up</a> to join one.
+        </p>
+    {% endif %}
+</section>
+
+<!-- ===== Other circles ===== -->
+<section class="cl-section" id="browse">
+    <div class="cl-browse-head">
+        <h2 class="cl-sub">Here are other circles you could join:</h2>
+        <form class="cl-search" method="get" action="#browse" id="cl-search-form">
+            {% if topic %}<input type="hidden" name="type" value="{{ topic }}">{% endif %}
+            <span class="material-icons cl-search-icon">search</span>
+            <input type="search" name="q" value="{{ q }}" id="cl-search"
+                   placeholder="Search circles, topics…" aria-label="Search circles" autocomplete="off">
+        </form>
+        {% if user.is_authenticated %}
+            <a href="{% url 'circle_create' %}" class="btn btn-warning btn-sm cl-new">
+                <span class="material-icons align-middle" style="font-size:18px;">add</span> New circle
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="cl-chips">
+        <a href="?{% if q %}q={{ q }}{% endif %}#browse" class="{% if not topic %}active{% endif %}">All</a>
+        {% for key, label in topic_types %}
+            <a href="?type={{ key }}{% if q %}&q={{ q }}{% endif %}#browse" class="{% if topic == key %}active{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="cl-grid" id="cl-grid">
+        {% for c in others %}
+        <div class="cl-card" data-text="{{ c.name|lower }} {{ c.topic_value|lower }} {{ c.description|lower }} {{ c.topic_type }}">
+            <a href="{% url 'circle_detail' c.slug %}" class="cl-card-link" aria-label="{{ c.name }}"></a>
+            {% include "circles/_circle_icon.html" with circle=c size="lg" %}
+            <div class="cl-card-body">
+                <div class="cl-card-top">
+                    <h3 class="cl-card-name">{{ c.name }}</h3>
+                    <span class="cl-tag">{{ c.get_topic_type_display }}: {{ c.topic_value }}</span>
+                </div>
+                {% if c.description %}<p class="cl-card-desc">{{ c.description|truncatechars:110 }}</p>{% endif %}
+                <div class="cl-card-foot">
+                    <span class="cl-count"><span class="material-icons">group</span> {{ c.members_n }} member{{ c.members_n|pluralize }}</span>
+                    <span class="cl-count"><span class="material-icons">rate_review</span> {{ c.reviews_n }}</span>
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'join_circle' c.slug %}" class="ms-auto">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-warning cl-join">Join</button>
+                        </form>
                     {% endif %}
                 </div>
             </div>
         </div>
+        {% endfor %}
     </div>
-    {% endfor %}
-</div>
-{% else %}
-<div class="text-center text-muted py-5">
-    <span class="material-icons" style="font-size: 64px;">groups</span>
-    <p class="mt-2">
-        No circles yet.
-        {% if user.is_authenticated %}
-            <a href="{% url 'circle_create' %}" class="text-warning">Create the first one.</a>
+
+    <div class="cl-empty" id="cl-empty" {% if others %}hidden{% endif %}>
+        <span class="material-icons">travel_explore</span>
+        {% if q or topic %}
+            <p>No circles match your search.</p>
+        {% else %}
+            <p>You're in every circle there is!</p>
         {% endif %}
-    </p>
-</div>
-{% endif %}
+        {% if user.is_authenticated %}
+            <a href="{% url 'circle_create' %}" class="btn btn-warning btn-sm">Start a new circle</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/circle_list.js' %}?v=1"></script>
 {% endblock %}

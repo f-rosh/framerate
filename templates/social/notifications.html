@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications — FrameRate{% endblock %}
+
+{% block content %}
+<div class="hm-head">
+    <h1 class="cl-heading mb-0">Notifications</h1>
+    <div class="d-flex gap-3 align-items-center">
+        <a href="{% url 'settings' %}" class="hm-more">Notification settings</a>
+        <form method="post" action="{% url 'notifications_read_all' %}" class="m-0">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-warning">Mark all as read</button>
+        </form>
+    </div>
+</div>
+
+<div class="c-feed-bar mt-3">
+    <div class="c-tabs">
+        <a href="?" class="{% if not only_unread %}active{% endif %}">All</a>
+        <a href="?filter=unread" class="{% if only_unread %}active{% endif %}">Unread</a>
+    </div>
+</div>
+
+<div class="nt-list">
+    {% for n in page %}
+    <a href="{% url 'notification_go' n.id %}" class="nt-item {% if not n.is_read %}unread{% endif %}">
+        {% if n.actor.profile.avatar %}
+            <img class="fr-avatar fr-avatar-lg" src="{{ n.actor.profile.avatar }}" alt="">
+        {% else %}
+            <span class="fr-avatar fr-avatar-lg fr-avatar-default"><span class="material-icons">person</span></span>
+        {% endif %}
+        <div class="nt-body">
+            <div class="nt-text">{{ n.text }}</div>
+            <div class="nt-time">{{ n.created_at|timesince }} ago</div>
+        </div>
+        <span class="material-icons nt-kind">{{ n.icon }}</span>
+    </a>
+    {% empty %}
+    <div class="c-empty">
+        <span class="material-icons">notifications_none</span>
+        <p>{% if only_unread %}You're all caught up.{% else %}Nothing yet. When people like or comment on your reviews, follow you, or join your circles, it shows up here.{% endif %}</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="hm-pager" aria-label="Pages">
+    {% if page.has_previous %}<a href="?{% if only_unread %}filter=unread&{% endif %}page={{ page.previous_page_number }}">← Newer</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?{% if only_unread %}filter=unread&{% endif %}page={{ page.next_page_number }}">Older →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

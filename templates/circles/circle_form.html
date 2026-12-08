@@ -1,16 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}New Circle — FrameRate{% endblock %}
+{% block title %}{% if editing %}Edit {{ circle.name }}{% else %}New Circle{% endif %} — FrameRate{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-7">
         <div class="card bg-dark border-secondary">
             <div class="card-body">
-                <h2 class="text-warning mb-1">Create a Circle</h2>
+                <h2 class="text-warning mb-1">{% if editing %}Edit {{ circle.name }}{% else %}Create a Circle{% endif %}</h2>
                 <p class="text-muted small mb-4">
-                    You'll become the founder. Pick a topic (genre / director /
-                    actor / franchise) so members know what reviews belong here.
+                    {% if editing %}Update how your circle looks. The circle's web address stays the same.
+                    {% else %}You'll become the founder. Pick a topic (genre / director /
+                    actor / franchise) so members know what reviews belong here.{% endif %}
                 </p>
 
                 {% if form.errors %}
@@ -44,9 +45,23 @@
                         {{ form.description }}
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label">Icon image URL</label>
+                        {{ form.icon_url }}
+                        {% if form.icon_url.errors %}<div class="text-danger small">{{ form.icon_url.errors|join:", " }}</div>{% endif %}
+                        <div class="form-text">Shown as the circle's round icon. Optional.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Banner image URL</label>
+                        {{ form.banner_url }}
+                        {% if form.banner_url.errors %}<div class="text-danger small">{{ form.banner_url.errors|join:", " }}</div>{% endif %}
+                        <div class="form-text">Background of the circle page header. Optional.</div>
+                    </div>
+
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-warning">Create Circle</button>
-                        <a href="{% url 'circle_list' %}" class="btn btn-outline-light">Cancel</a>
+                        <button type="submit" class="btn btn-warning">{% if editing %}Save changes{% else %}Create Circle{% endif %}</button>
+                        <a href="{% if editing %}{% url 'circle_detail' circle.slug %}{% else %}{% url 'circle_list' %}{% endif %}" class="btn btn-outline-light">Cancel</a>
                     </div>
                 </form>
             </div>

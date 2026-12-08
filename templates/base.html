@@ -1,9 +1,10 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="dark" data-theme="{{ ui.theme }}" data-density="{{ ui.density }}" data-text="{{ ui.text_size }}" data-motion="{% if ui.reduce_motion %}reduced{% else %}full{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <title>{% block title %}FrameRate{% endblock %}</title>
 
     <!-- Bootstrap 5 CSS -->
@@ -29,10 +30,10 @@
     <!-- Google Fonts: Archivo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://googleapis.com" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=13">
 
     <style>
         :root, body {
@@ -73,6 +74,8 @@
 
     <!-- Custom JS -->
     <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/watchlist.js' %}?v=1"></script>
+    <script src="{% static 'js/social.js' %}?v=1"></script>
 
     {% block extra_scripts %}{% endblock %}
 </body>

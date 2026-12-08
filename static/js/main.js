@@ -1,5 +1,4 @@
 // FrameRate main JS
-console.log("FrameRate loaded");
 
 // Live movie search dropdown
 document.addEventListener('DOMContentLoaded', function() {

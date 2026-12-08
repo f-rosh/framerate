@@ -1,44 +1,152 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary">
+<nav class="fr-nav navbar navbar-expand-lg navbar-dark sticky-top">
     <div class="container">
         <!-- Logo -->
-        <a class="navbar-brand fw-bold text-warning" href="/">
-            <span class="material-icons align-middle">movie</span>
-            FrameRate
-        </a>
+        <a class="fr-brand navbar-brand" href="{% url 'home' %}">FrameRate</a>
 
-        <!-- Search bar with live dropdown -->
-        <form class="d-flex mx-auto position-relative" style="width: 400px;" action="/search/" method="get" id="search-form">
-            <input class="form-control form-control-sm me-2" type="search"
-                   name="q" placeholder="Search movies..." aria-label="Search"
-                   id="search-input" autocomplete="off">
-            <button class="btn btn-outline-warning btn-sm" type="submit">Search</button>
+        <button class="navbar-toggler border-0" type="button"
+                data-bs-toggle="collapse" data-bs-target="#fr-nav-collapse"
+                aria-controls="fr-nav-collapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-            <!-- Live dropdown -->
-            <div id="search-dropdown"
-                 class="position-absolute bg-dark border border-secondary rounded shadow"
-                 style="top: 100%; left: 0; right: 0; max-height: 400px; overflow-y: auto; z-index: 1000; display: none;">
-            </div>
-        </form>
+        <div class="collapse navbar-collapse" id="fr-nav-collapse">
+            <!-- Search bar with live dropdown -->
+            <form class="fr-search position-relative mx-lg-auto my-3 my-lg-0"
+                  action="{% url 'search' %}" method="get" id="search-form">
+                <span class="material-icons fr-search-icon">search</span>
+                <input class="form-control form-control-sm" type="search"
+                       name="q" placeholder="Search movies..." aria-label="Search movies"
+                       id="search-input" autocomplete="off">
+                <div id="search-dropdown"
+                     class="position-absolute bg-dark border border-secondary rounded shadow"
+                     style="top: 100%; left: 0; right: 0; max-height: 400px; overflow-y: auto; z-index: 1000; display: none;">
+                </div>
+            </form>
 
-        <!-- Auth buttons -->
-        <div class="d-flex">
-            <a href="{% url 'circle_list' %}" class="btn btn-sm btn-outline-warning me-2">
-                <span class="material-icons align-middle" style="font-size: 18px;">groups</span>
-                Circles
-            </a>
-            {% if user.is_authenticated %}
-                <a href="{% url 'profile_redirect' %}" class="btn btn-sm btn-outline-light me-2">
-                    <span class="material-icons align-middle" style="font-size: 18px;">person</span>
-                    {{ user.username }}
-                </a>
-                <form action="{% url 'logout' %}" method="post" class="d-inline">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light me-2">Login</a>
-                <a href="{% url 'signup' %}" class="btn btn-sm btn-warning">Sign Up</a>
-            {% endif %}
+            <ul class="navbar-nav align-items-lg-center gap-lg-1 ms-lg-auto">
+                <!-- Friends -->
+                <li class="nav-item">
+                    <a href="{% url 'friends' %}"
+                       class="fr-nav-item {% if request.resolver_match.url_name == 'friends' %}active{% endif %}">
+                        <span class="material-icons">group</span>
+                        <span class="fr-nav-label">friends</span>
+                    </a>
+                </li>
+                <!-- Watchlist -->
+                <li class="nav-item">
+                    <a href="{% url 'watchlist' %}"
+                       class="fr-nav-item {% if request.resolver_match.url_name == 'watchlist' %}active{% endif %}">
+                        <span class="material-icons">bookmark_border</span>
+                        <span class="fr-nav-label">watchlist</span>
+                    </a>
+                </li>
+
+                <!-- Circles -->
+                <li class="nav-item">
+                    <a href="{% url 'circle_list' %}"
+                       class="fr-nav-item {% if request.resolver_match.app_name == '' and 'circle' in request.resolver_match.url_name %}active{% endif %}">
+                        <svg class="fr-circles-icon" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+                            <circle cx="10" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="18" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="14" cy="14" r="2.2" fill="currentColor"/>
+                        </svg>
+                        <span class="fr-nav-label">circles</span>
+                    </a>
+                </li>
+
+                <!-- Notifications bell + popup -->
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <button class="fr-nav-item fr-bell dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                            aria-expanded="false" aria-label="Notifications">
+                        <span class="fr-bell-icon">
+                            <span class="material-icons">notifications</span>
+                            {% if nav_unread %}<span class="fr-bell-badge" id="bell-badge">{% if nav_unread > 9 %}9+{% else %}{{ nav_unread }}{% endif %}</span>{% endif %}
+                        </span>
+                        <span class="fr-nav-label">alerts</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end fr-notif-menu">
+                        <div class="fr-notif-head">
+                            <strong>Notifications</strong>
+                            <button type="button" id="notif-read-all" class="fr-notif-markall"
+                                    data-url="{% url 'notifications_read_all' %}">Mark all read</button>
+                        </div>
+                        <div class="fr-notif-list">
+                            {% for n in nav_notifications %}
+                            <a href="{% url 'notification_go' n.id %}" class="fr-notif-item {% if not n.is_read %}unread{% endif %}">
+                                {% if n.actor.profile.avatar %}
+                                    <img class="fr-avatar fr-avatar-sm" src="{{ n.actor.profile.avatar }}" alt="">
+                                {% else %}
+                                    <span class="fr-avatar fr-avatar-sm fr-avatar-default"><span class="material-icons">person</span></span>
+                                {% endif %}
+                                <span class="fr-notif-text">{{ n.text }}<small>{{ n.created_at|timesince }} ago</small></span>
+                            </a>
+                            {% empty %}
+                            <div class="fr-notif-empty">You're all caught up.</div>
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'notifications' %}" class="fr-notif-foot">See all notifications →</a>
+                    </div>
+                </li>
+                {% endif %}
+
+                <!-- Account -->
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown ms-lg-2">
+                    <button class="fr-user dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="fr-user-text">
+                            <span class="fr-user-name">{{ user.username }}</span>
+                            <span class="fr-user-pop">
+                                <span class="material-icons">favorite</span>
+                                Popularity: {{ nav_popularity|default:0 }}
+                            </span>
+                        </span>
+                        {% if user.profile.avatar %}
+                            <img class="fr-avatar" src="{{ user.profile.avatar }}" alt="">
+                        {% else %}
+                            <span class="fr-avatar fr-avatar-default"><span class="material-icons">person</span></span>
+                        {% endif %}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark fr-menu">
+                        <li>
+                            <a class="dropdown-item" href="{% url 'profile' user.username %}">
+                                <span class="material-icons">person</span> View profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'profile_edit' %}">
+                                <span class="material-icons">edit</span> Edit profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'settings' %}">
+                                <span class="material-icons">settings</span> Settings
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'circle_list' %}">
+                                <span class="material-icons">groups</span> My circles
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="{% url 'logout' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <span class="material-icons">logout</span> Sign out
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item ms-lg-2 d-flex gap-2">
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light">Login</a>
+                    <a href="{% url 'signup' %}" class="btn btn-sm btn-warning">Sign Up</a>
+                </li>
+                {% endif %}
+            </ul>
         </div>
     </div>
 </nav>

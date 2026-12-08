@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Settings — FrameRate{% endblock %}
+
+{% block content %}
+<div class="st-wrap">
+    <div class="hm-head">
+        <h1 class="cl-heading mb-0">Settings</h1>
+        <a href="{% url 'profile_edit' %}" class="hm-more">Edit profile (avatar, bio) →</a>
+    </div>
+
+    <form method="post" id="settings-form" class="mt-3">
+        {% csrf_token %}
+        {% if form.errors %}<div class="alert alert-danger">Please fix the errors below.</div>{% endif %}
+
+        <!-- Theme -->
+        <section class="st-card">
+            <h2><span class="material-icons">palette</span> Theme</h2>
+            <p class="st-help">How FrameRate looks. Changes preview instantly; press Save to keep them.</p>
+            <div class="st-options" data-apply="theme">
+                {% for radio in form.theme %}
+                    <label class="st-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Notifications -->
+        <section class="st-card">
+            <h2><span class="material-icons">notifications</span> Notifications</h2>
+            <p class="st-help">Choose what shows up in your bell and notifications page.</p>
+            <label class="st-switch">{{ form.notify_likes }}<span>Likes on my reviews</span></label>
+            <label class="st-switch">{{ form.notify_comments }}<span>Comments and replies</span></label>
+            <label class="st-switch">{{ form.notify_follows }}<span>New followers and new friends</span></label>
+            <label class="st-switch">{{ form.notify_circles }}<span>People joining circles I founded</span></label>
+        </section>
+
+        <!-- Privacy -->
+        <section class="st-card">
+            <h2><span class="material-icons">lock</span> Account privacy</h2>
+            <p class="st-help">Your reviews and comments in circles and on movie pages are always public. These settings control your profile page and who can follow you.</p>
+            <div class="st-group-title">Who can see my profile details</div>
+            <div class="st-options st-stack">
+                {% for radio in form.profile_visibility %}
+                    <label class="st-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                {% endfor %}
+            </div>
+            <div class="st-group-title">Who can follow me</div>
+            <div class="st-options st-stack">
+                {% for radio in form.allow_follows %}
+                    <label class="st-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                {% endfor %}
+            </div>
+            <label class="st-switch mt-3">{{ form.show_circles }}<span>Show the circles I've joined on my profile</span></label>
+        </section>
+
+        <!-- Spacing & controls -->
+        <section class="st-card">
+            <h2><span class="material-icons">tune</span> Spacing &amp; controls</h2>
+            <div class="st-group-title">Layout spacing</div>
+            <div class="st-options" data-apply="density">
+                {% for radio in form.density %}
+                    <label class="st-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                {% endfor %}
+            </div>
+            <div class="st-group-title">Text size</div>
+            <div class="st-options" data-apply="text">
+                {% for radio in form.text_size %}
+                    <label class="st-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                {% endfor %}
+            </div>
+            <label class="st-switch mt-3">{{ form.reduce_motion }}<span>Reduce motion <small>(stops carousels auto-playing and turns off animations)</small></span></label>
+        </section>
+
+        <div class="d-flex gap-2 mb-5">
+            <button type="submit" class="btn btn-warning">Save settings</button>
+            <a href="{% url 'profile' user.username %}" class="btn btn-outline-light">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Live preview: apply appearance choices to the page as they're picked.
+(function () {
+    const root = document.documentElement;
+    document.querySelectorAll('[data-apply]').forEach(group => {
+        group.addEventListener('change', e => {
+            if (e.target.type === 'radio') root.dataset[group.dataset.apply] = e.target.value;
+        });
+    });
+    const motion = document.querySelector('input[name=reduce_motion]');
+    if (motion) motion.addEventListener('change', () => { root.dataset.motion = motion.checked ? 'reduced' : 'full'; });
+})();
+</script>
+{% endblock %}

@@ -6,7 +6,8 @@ from .models import Circle
 class CircleCreateForm(forms.ModelForm):
     class Meta:
         model = Circle
-        fields = ['name', 'description', 'topic_type', 'topic_value']
+        fields = ['name', 'description', 'topic_type', 'topic_value',
+                  'icon_url', 'banner_url']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Nolan Fanclub'}),
             'description': forms.Textarea(attrs={
@@ -18,6 +19,10 @@ class CircleCreateForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'e.g. Christopher Nolan',
             }),
+            'icon_url': forms.URLInput(attrs={
+                'class': 'form-control', 'placeholder': 'https://… (square image works best)'}),
+            'banner_url': forms.URLInput(attrs={
+                'class': 'form-control', 'placeholder': 'https://… (wide image works best)'}),
         }
 
     def save(self, commit=True):
@@ -29,6 +34,16 @@ class CircleCreateForm(forms.ModelForm):
             slug = f"{base}-{n}"
             n += 1
         circle.slug = slug
+        if commit:
+            circle.save()
+        return circle
+
+
+class CircleEditForm(CircleCreateForm):
+    """Founder edits an existing circle. The slug (URL) never changes."""
+
+    def save(self, commit=True):
+        circle = super(CircleCreateForm, self).save(commit=False)
         if commit:
             circle.save()
         return circle

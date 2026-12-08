@@ -1,0 +1,6 @@
+{% comment %}Follow/Following/Friends toggle. Needs: target (user), following (bool), friend (bool).{% endcomment %}
+<button type="button" class="btn btn-sm follow-btn {% if friend %}is-friend{% elif following %}is-following{% endif %}"
+        data-username="{{ target.username }}">
+    <span class="material-icons">{% if friend %}group{% elif following %}check{% else %}person_add{% endif %}</span>
+    <span class="follow-label">{% if friend %}Friends{% elif following %}Following{% else %}Follow{% endif %}</span>
+</button>

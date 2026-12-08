@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reviews — FrameRate{% endblock %}
+
+{% block content %}
+<div class="hm-head">
+    <h1 class="cl-heading mb-0">Reviews</h1>
+</div>
+
+<div class="c-feed-bar mt-3">
+    <div class="c-tabs">
+        {% for key, label, help in tabs %}
+            <a href="?tab={{ key }}" class="{% if tab == key %}active{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+    {% if uses_window %}
+    <div class="dropdown">
+        <button class="c-window dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            {% for key, label in window_labels %}{% if key == window %}{{ label }}{% endif %}{% endfor %}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+            {% for key, label in window_labels %}
+                <li><a class="dropdown-item {% if key == window %}active{% endif %}" href="?tab={{ tab }}&t={{ key }}">{{ label }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+<p class="text-muted small mb-3">{{ tab_help }}</p>
+
+{% if reviews %}
+    <div class="hm-cards">{% include "circles/_review_cards.html" %}</div>
+{% else %}
+    <div class="c-empty">
+        <span class="material-icons">rate_review</span>
+        <p>Nothing here yet{% if tab == 'trending' %} — no review has gained likes in the past 7 days{% elif tab == 'controversial' %} — no review has both likes and dislikes{% endif %}.</p>
+    </div>
+{% endif %}
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="hm-pager" aria-label="Pages">
+    {% if page.has_previous %}<a href="?tab={{ tab }}&t={{ window }}&page={{ page.previous_page_number }}">← Newer</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?tab={{ tab }}&t={{ window }}&page={{ page.next_page_number }}">Older →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/reviews.js' %}?v=1"></script>
+{% endblock %}

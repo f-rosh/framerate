@@ -22,6 +22,9 @@ class Circle(models.Model):
     description = models.TextField(max_length=500, blank=True, default='')
     topic_type = models.CharField(max_length=20, choices=TOPIC_TYPES)
     topic_value = models.CharField(max_length=100)
+    # Optional images, set by the founder (plain URLs, like profile avatars)
+    icon_url = models.URLField(max_length=500, blank=True, default='')
+    banner_url = models.URLField(max_length=500, blank=True, default='')
     is_locked = models.BooleanField(default=False)
     locked_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -36,6 +39,15 @@ class Circle(models.Model):
     @property
     def member_count(self):
         return self.memberships.count()
+
+    @property
+    def initial(self):
+        return (self.name[:1] or '?').upper()
+
+    @property
+    def founder(self):
+        m = self.memberships.filter(role=CircleMembership.FOUNDER).select_related('user').first()
+        return m.user if m else None
 
     # 1-founder model: a circle is active as long as it has a founder.
     @property
@@ -61,6 +73,20 @@ class CircleMembership(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.circle.name} ({self.role})"
+
+
+class CircleMessage(models.Model):
+    """A chatroom message. Only circle members can post."""
+    circle = models.ForeignKey(Circle, on_delete=models.CASCADE, related_name='messages')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='circle_messages')
+    body = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['id']
+
+    def __str__(self):
+        return f"{self.user.username} in {self.circle.name}: {self.body[:30]}"
 
 
 # ===== Signals: lock a circle only if it loses ALL founders =====

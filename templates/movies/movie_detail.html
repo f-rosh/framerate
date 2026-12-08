@@ -52,6 +52,11 @@
                 <span class="material-icons align-middle" style="font-size: 18px;">rate_review</span>
                 Write a Review
             </a>
+            <button type="button" class="btn btn-outline-warning mt-2 ms-2 wl-btn wl-full {% if in_watchlist %}is-on{% endif %}"
+                    data-tmdb="{{ movie.tmdb_id }}">
+                <span class="material-icons align-middle" style="font-size: 18px;">{% if in_watchlist %}bookmark{% else %}bookmark_border{% endif %}</span>
+                <span class="wl-label">{% if in_watchlist %}In your watchlist{% else %}Add to watchlist{% endif %}</span>
+            </button>
         {% else %}
             <a href="{% url 'login' %}" class="btn btn-outline-warning mt-2">
                 Login to write a review

@@ -13,4 +13,5 @@ urlpatterns = [
     path('', include('movies.urls')),
     path('', include('reviews.urls')),
     path('circles/', include('circles.urls')),
+    path('', include('social.urls')),
 ]

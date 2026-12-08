@@ -2,11 +2,13 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 from movies.tmdb_service import get_movie_detail
 from movies.models import Movie
 from .models import Review, Vote, Comment
 from .forms import ReviewForm, CommentForm
+from .ranking import ranked_reviews, attach_user_votes, WINDOW_LABELS, WINDOWS
 
 
 @login_required
@@ -151,3 +153,45 @@ def add_comment_view(request, review_id):
         messages.success(request, "Comment added.")
 
     return redirect('review_detail', review_id=review_id)
+
+
+REVIEW_TABS = [
+    ('popular', 'Popular', 'Most liked reviews.'),
+    ('trending', 'Trending', 'Reviews gaining the most likes over the past 7 days.'),
+    ('controversial', 'Controversial', 'Lots of votes on both sides. The bar shows likes vs dislikes.'),
+    ('latest', 'Latest', 'Newest reviews first.'),
+]
+REVIEWS_PER_PAGE = 12
+
+
+def review_list_view(request):
+    tab = request.GET.get('tab', 'popular')
+    if tab not in [t[0] for t in REVIEW_TABS]:
+        tab = 'popular'
+    window = request.GET.get('t', 'all')
+    if window not in WINDOWS:
+        window = 'all'
+
+    base = Review.objects.select_related('user', 'user__profile', 'movie', 'circle')
+    uses_window = tab in ('popular', 'controversial')
+    if tab == 'latest':
+        qs = ranked_reviews(base, 'new', 'all')
+    elif tab == 'trending':
+        qs = ranked_reviews(base, 'top', 'week').filter(w_likes__gt=0)
+    elif tab == 'controversial':
+        qs = ranked_reviews(base, 'controversial', window).filter(w_controversy__gt=0)
+    else:
+        qs = ranked_reviews(base, 'top', window)
+
+    page = Paginator(qs, REVIEWS_PER_PAGE).get_page(request.GET.get('page'))
+    return render(request, 'reviews/review_list.html', {
+        'tabs': REVIEW_TABS,
+        'tab': tab,
+        'tab_help': next(t[2] for t in REVIEW_TABS if t[0] == tab),
+        'window': window,
+        'window_labels': WINDOW_LABELS,
+        'uses_window': uses_window,
+        'page': page,
+        'reviews': attach_user_votes(page.object_list, request.user),
+        'show_ratio': True,
+    })

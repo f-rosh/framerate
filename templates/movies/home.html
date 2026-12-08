@@ -1,108 +1,224 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}FrameRate — Home{% endblock %}
 
 {% block content %}
-<!-- Hero -->
-<div class="text-center my-5">
-    <h1 class="display-3 fw-bold text-warning">FrameRate</h1>
-    <p class="lead text-muted">A community-driven movie review platform.</p>
-    <p class="text-light">Where every opinion has a home.</p>
-</div>
 
-<!-- Trending this week -->
-<h3 class="text-warning mb-3">
-    <span class="material-icons align-middle">trending_up</span>
-    Trending This Week
-</h3>
-
-{% if trending %}
-<div class="row mb-5">
-    {% for movie in trending %}
-    <div class="col-6 col-md-2 mb-3">
-        <a href="{% url 'movie_detail' movie.id %}" class="text-decoration-none">
-            <div class="movie-card card bg-dark border-secondary h-100">
-                {% if movie.poster_path %}
-                    <img src="{{ trending_image_base }}{{ movie.poster_path }}"
-                         class="card-img-top" alt="{{ movie.title }}">
-                {% else %}
-                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 225px;">
-                        <span class="material-icons text-light" style="font-size: 48px;">movie</span>
-                    </div>
+<!-- ===== 1. Trending banner carousel ===== -->
+{% if banner %}
+<div id="hm-carousel" class="carousel slide carousel-fade hm-carousel" {% if not ui.reduce_motion %}data-bs-ride="carousel"{% endif %} data-bs-interval="6000">
+    <div class="carousel-indicators">
+        {% for m in banner %}
+            <button type="button" data-bs-target="#hm-carousel" data-bs-slide-to="{{ forloop.counter0 }}"
+                    {% if forloop.first %}class="active" aria-current="true"{% endif %}
+                    aria-label="Slide {{ forloop.counter }}"></button>
+        {% endfor %}
+    </div>
+    <div class="carousel-inner">
+        {% for m in banner %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <div class="hm-slide">
+                {% if m.backdrop %}
+                    <img class="hm-backdrop" src="{{ m.backdrop }}" alt="">
+                {% elif m.poster %}
+                    <img class="hm-backdrop hm-backdrop-blur" src="{{ m.poster }}" alt="">
                 {% endif %}
-                <div class="card-body p-2">
-                    <h6 class="card-title text-light mb-0" style="font-size: 0.85rem;">
-                        {{ movie.title|truncatewords:4 }}
-                    </h6>
-                    <small class="text-muted">
-                        {{ movie.release_date|slice:":4"|default:"—" }}
-                    </small>
+                <div class="hm-shade"></div>
+                <div class="hm-slide-inner">
+                    {% if m.poster %}
+                        <a href="{% url 'movie_detail' m.id %}" class="hm-poster">
+                            <img src="{{ m.poster }}" alt="{{ m.title }} poster">
+                        </a>
+                    {% endif %}
+                    <div class="hm-info">
+                        <div class="hm-kicker">Trending this week</div>
+                        <h2 class="hm-title">{{ m.title }}</h2>
+                        <div class="hm-meta">
+                            {% if m.year %}<span>{{ m.release_date }}</span>{% endif %}
+                            {% if m.runtime %}<span>{{ m.runtime }} min</span>{% endif %}
+                            {% if m.rating %}<span class="hm-rating"><span class="material-icons">star</span> {{ m.rating }}</span>{% endif %}
+                        </div>
+                        {% if m.overview %}<p class="hm-overview">{{ m.overview|truncatewords:38 }}</p>{% endif %}
+                        <a href="{% url 'movie_detail' m.id %}" class="btn btn-warning hm-cta">Check it out →</a>
+                    </div>
                 </div>
             </div>
-        </a>
+        </div>
+        {% endfor %}
     </div>
-    {% endfor %}
+    <button class="carousel-control-prev" type="button" data-bs-target="#hm-carousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#hm-carousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span>
+    </button>
 </div>
 {% else %}
-<p class="text-muted mb-5">Trending movies are unavailable right now (TMDb didn't respond). Try again in a moment.</p>
+<div class="hm-fallback">
+    <h1>FrameRate</h1>
+    <p>Where every opinion has a home.</p>
+</div>
 {% endif %}
 
-<hr class="border-secondary my-4">
+{% if not user.is_authenticated %}
+<div class="hm-cta-bar">
+    <span>Rate films, write reviews and join circles of people who love the same stuff.</span>
+    <a href="{% url 'signup' %}" class="btn btn-warning btn-sm">Sign up</a>
+    <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">Log in</a>
+</div>
+{% endif %}
 
-<!-- Recent community reviews -->
-<h3 class="text-warning mb-3">
-    <span class="material-icons align-middle">rate_review</span>
-    Recent Reviews
-</h3>
+<!-- ===== 2. Latest reviews ===== -->
+<section class="hm-section">
+    <div class="hm-head">
+        <h2>Latest reviews</h2>
+        <a href="{% url 'review_list' %}?tab=latest" class="hm-more">Latest reviews →</a>
+    </div>
+    {% if latest %}
+        <div class="hm-cards">{% include "circles/_review_cards.html" with reviews=latest %}</div>
+    {% else %}
+        <p class="text-muted">No reviews yet. {% if user.is_authenticated %}<a class="text-warning" href="{% url 'search' %}">Search a movie and write the first one.</a>{% endif %}</p>
+    {% endif %}
+</section>
 
-{% if recent_reviews %}
-<div class="row">
-    {% for review in recent_reviews %}
-    <div class="col-md-6 mb-3">
-        <div class="review-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <a href="{% url 'profile' review.user.username %}" class="text-warning text-decoration-none">
-                        <strong>@{{ review.user.username }}</strong>
-                    </a>
-                    <span class="text-muted small ms-2">{{ review.created_at|date:"M d, Y" }}</span>
-                </div>
-                <span class="star-rating">
-                    {% for i in "12345" %}
-                        {% if forloop.counter <= review.rating %}
-                            <span class="material-icons" style="font-size: 1.1rem; vertical-align: middle; color: #E5B143;">star</span>
-                        {% else %}
-                            <span class="material-icons" style="font-size: 1.1rem; vertical-align: middle; color: #555;">star_border</span>
-                        {% endif %}
-                    {% endfor %}
-                </span>
+<!-- ===== 3. Recommended movies ===== -->
+{% if recommended %}
+<section class="hm-section">
+    <div class="hm-head"><h2>{{ recommended_label }}</h2></div>
+    <div class="hm-posters">
+        {% for m in recommended %}
+        <a class="hm-poster-card" href="{% url 'movie_detail' m.tmdb_id %}">
+            <img src="{{ m.poster_url }}" alt="{{ m.title }}" loading="lazy">
+            <div class="hm-poster-info">
+                <div class="hm-poster-title">{{ m.title }}</div>
+                <div class="hm-poster-sub"><span class="material-icons">star</span> {{ m.avg|floatformat:1 }} · {{ m.n }} review{{ m.n|pluralize }}</div>
             </div>
-            <h6 class="text-light mt-2 mb-1">
-                <a href="{% url 'movie_detail' review.movie.tmdb_id %}" class="text-decoration-none text-light">
-                    {{ review.movie.title }}
-                </a>
-            </h6>
-            <p class="text-muted small mb-2">{{ review.body|truncatewords:25 }}</p>
-            <div class="d-flex align-items-center gap-2">
-                {% if review.circle %}
-                    <a href="{% url 'circle_detail' review.circle.slug %}" class="circle-badge text-decoration-none">
-                        {{ review.circle.name }}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== 4. Popular circles carousel ===== -->
+<section class="hm-section">
+    <div class="hm-head">
+        <h2>Popular circles</h2>
+        <a href="{% url 'circle_list' %}" class="hm-more">All circles →</a>
+    </div>
+    {% if circle_slides %}
+    <div id="hc-carousel" class="carousel slide carousel-fade hm-carousel" {% if not ui.reduce_motion %}data-bs-ride="carousel"{% endif %} data-bs-interval="7000">
+        <div class="carousel-indicators">
+            {% for c in circle_slides %}
+                <button type="button" data-bs-target="#hc-carousel" data-bs-slide-to="{{ forloop.counter0 }}"
+                        {% if forloop.first %}class="active" aria-current="true"{% endif %}
+                        aria-label="Circle {{ forloop.counter }}"></button>
+            {% endfor %}
+        </div>
+        <div class="carousel-inner">
+            {% for c in circle_slides %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <div class="hm-slide hc-slide">
+                    {% if c.banner_url %}<img class="hm-backdrop" src="{{ c.banner_url }}" alt="">{% endif %}
+                    <div class="hm-shade"></div>
+                    <div class="hm-slide-inner hc-inner">
+                        <div class="hc-main">
+                            {% include "circles/_circle_icon.html" with circle=c size="xl" %}
+                            <div class="hm-info">
+                                <div class="hm-kicker">{{ c.get_topic_type_display }}: {{ c.topic_value }}</div>
+                                <h2 class="hm-title">{{ c.name }}</h2>
+                                <div class="hm-meta">
+                                    <span><span class="material-icons">group</span> {{ c.members_n }} member{{ c.members_n|pluralize }}</span>
+                                    <span><span class="material-icons">rate_review</span> {{ c.reviews_n }} review{{ c.reviews_n|pluralize }}</span>
+                                </div>
+                                {% if c.description %}<p class="hm-overview">{{ c.description|truncatewords:30 }}</p>{% endif %}
+                                <a href="{% url 'circle_detail' c.slug %}" class="btn btn-warning hm-cta">Visit circle →</a>
+                            </div>
+                        </div>
+
+                        {% if c.top_review %}
+                        <a class="hc-review" href="{% url 'review_detail' c.top_review.id %}">
+                            {% if c.top_review.movie.poster_url %}
+                                <img class="hc-review-poster" src="{{ c.top_review.movie.poster_url }}" alt="{{ c.top_review.movie.title }}">
+                            {% endif %}
+                            <div class="hc-review-body">
+                                <div class="hc-review-kicker">Popular review</div>
+                                <div class="hc-review-movie">{{ c.top_review.movie.title }}</div>
+                                <div class="cr-stars hc-stars">
+                                    {% for i in "12345" %}<span class="material-icons {% if forloop.counter <= c.top_review.rating %}on{% endif %}">{% if forloop.counter <= c.top_review.rating %}star{% else %}star_border{% endif %}</span>{% endfor %}
+                                </div>
+                                <p>{{ c.top_review.body|truncatewords:22 }}</p>
+                                <div class="hc-review-foot">@{{ c.top_review.user.username }} · {{ c.top_review.likes_n }} like{{ c.top_review.likes_n|pluralize }}</div>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#hc-carousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#hc-carousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span>
+        </button>
+    </div>
+    {% else %}
+        <p class="text-muted">No circles yet. <a class="text-warning" href="{% url 'circle_create' %}">Start one.</a></p>
+    {% endif %}
+</section>
+
+<!-- ===== 5. From your circles + chatrooms ===== -->
+<section class="hm-section">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% if my_feed %}
+                <div class="hm-head"><h2>From your circles</h2><a href="{% url 'circle_list' %}" class="hm-more">Your circles →</a></div>
+                <div class="hm-cards hm-cards-1">{% include "circles/_review_cards.html" with reviews=my_feed %}</div>
+            {% elif user.is_authenticated and my_circle_ids %}
+                <div class="hm-head"><h2>From your circles</h2></div>
+                <p class="text-muted">Nothing posted in your circles yet. Be the first — tag your next review to one.</p>
+            {% else %}
+                <div class="hm-head"><h2>Circles to join</h2><a href="{% url 'circle_list' %}" class="hm-more">Browse all →</a></div>
+                <div class="hm-join">
+                    {% for c in suggested %}
+                    <a class="hm-join-card" href="{% url 'circle_detail' c.slug %}">
+                        {% include "circles/_circle_icon.html" with circle=c size="md" %}
+                        <div>
+                            <div class="fw-bold">{{ c.name }}</div>
+                            <div class="small text-muted">{{ c.get_topic_type_display }}: {{ c.topic_value }} · {{ c.members_n }} member{{ c.members_n|pluralize }}</div>
+                        </div>
                     </a>
-                {% endif %}
-                <a href="{% url 'review_detail' review.id %}" class="text-warning text-decoration-none small ms-auto">
-                    View full review →
+                    {% empty %}
+                        <p class="text-muted">No circles yet. <a class="text-warning" href="{% url 'circle_create' %}">Start one.</a></p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-4">
+            <div class="hm-head"><h2>Active chatrooms</h2></div>
+            <div class="hm-chats">
+                {% for c in chat_circles %}
+                <a class="hm-chat" href="{% url 'circle_detail' c.slug %}">
+                    {% include "circles/_circle_icon.html" with circle=c size="md" %}
+                    <div class="hm-chat-text">
+                        <div class="fw-bold">{{ c.name }}</div>
+                        {% if c.last_message %}
+                            <div class="small text-muted hm-chat-last"><strong>{{ c.last_message.user.username }}</strong>: {{ c.last_message.body|truncatechars:50 }}</div>
+                        {% endif %}
+                        <div class="hm-chat-count">{{ c.msgs }} message{{ c.msgs|pluralize }} this week</div>
+                    </div>
                 </a>
+                {% empty %}
+                    <p class="text-muted small">No chat activity yet. Join a circle and say hi.</p>
+                {% endfor %}
             </div>
         </div>
     </div>
-    {% endfor %}
-</div>
-{% else %}
-<p class="text-muted text-center py-4">
-    No reviews yet.
-    {% if user.is_authenticated %}
-        <a href="{% url 'search' %}" class="text-warning">Search a movie and write the first one.</a>
-    {% endif %}
-</p>
-{% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/reviews.js' %}?v=1"></script>
 {% endblock %}

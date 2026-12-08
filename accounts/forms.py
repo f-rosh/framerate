@@ -55,3 +55,22 @@ class ProfileEditForm(forms.ModelForm):
             'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Tell us about yourself...'}),
             'favorite_genres': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Sci-Fi, Drama, Thriller'}),
         }
+
+
+class SettingsForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = [
+            'theme',
+            'notify_likes', 'notify_comments', 'notify_follows', 'notify_circles',
+            'profile_visibility', 'allow_follows', 'show_circles',
+            'density', 'text_size', 'reduce_motion',
+        ]
+        widgets = {
+            'theme': forms.RadioSelect,
+            'profile_visibility': forms.RadioSelect,
+            'allow_follows': forms.RadioSelect,
+            'density': forms.RadioSelect,
+            'text_size': forms.RadioSelect,
+        }
+

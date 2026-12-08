@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Circle, CircleMembership
+from .models import Circle, CircleMembership, CircleMessage
 
 # Register your models here.
 @admin.register(Circle)
@@ -14,3 +14,9 @@ class CircleAdmin(admin.ModelAdmin):
 class CircleMembershipAdmin(admin.ModelAdmin):
     list_display = ('user', 'circle', 'role', 'joined_at')
     list_filter = ('role',)
+
+
+@admin.register(CircleMessage)
+class CircleMessageAdmin(admin.ModelAdmin):
+    list_display = ('circle', 'user', 'body', 'created_at')
+    list_filter = ('circle',)

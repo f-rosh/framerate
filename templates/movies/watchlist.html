@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Your watchlist — FrameRate{% endblock %}
+
+{% block content %}
+<div class="hm-head">
+    <h1 class="cl-heading mb-0">Your watchlist</h1>
+    <span class="text-muted" id="wl-count">{{ items|length }} movie{{ items|length|pluralize }}</span>
+</div>
+
+{% if items %}
+<div class="hm-posters mt-3" id="wl-grid">
+    {% for item in items %}
+    <div class="wl-card">
+        <a class="hm-poster-card" href="{% url 'movie_detail' item.movie.tmdb_id %}">
+            {% if item.movie.poster_url %}
+                <img src="{{ item.movie.poster_url }}" alt="{{ item.movie.title }}" loading="lazy">
+            {% else %}
+                <span class="wl-noposter"><span class="material-icons">movie</span></span>
+            {% endif %}
+            <div class="hm-poster-info">
+                <div class="hm-poster-title">{{ item.movie.title }}</div>
+                <div class="hm-poster-sub">Added {{ item.added_at|date:"M j" }}</div>
+            </div>
+        </a>
+        <button type="button" class="wl-btn wl-corner is-on wl-remove" data-tmdb="{{ item.movie.tmdb_id }}" title="Remove from watchlist">
+            <span class="material-icons">bookmark</span>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="c-empty" id="wl-empty" {% if items %}hidden{% endif %}>
+    <span class="material-icons">bookmark_border</span>
+    <p>Your watchlist is empty. Hit the bookmark on any movie or review to save it for later.</p>
+    <a href="{% url 'home' %}" class="btn btn-warning btn-sm">Find something to watch</a>
+</div>
+{% endblock %}

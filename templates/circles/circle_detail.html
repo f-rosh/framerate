@@ -1,116 +1,159 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ circle.name }} — FrameRate{% endblock %}
 
+{% block extra_head %}
+<meta name="csrf-token" content="{{ csrf_token }}">
+{% endblock %}
+
 {% block content %}
-<div class="row mb-4">
-    <!-- Circle info -->
-    <div class="col-md-8">
-        <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
-            <h2 class="text-warning mb-0">{{ circle.name }}</h2>
-            <span class="badge bg-secondary text-capitalize">{{ circle.topic_type }}</span>
-        </div>
-        <p class="text-muted mb-2">
-            <strong class="text-warning">Topic:</strong> {{ circle.topic_value }}
-        </p>
-        {% if circle.description %}
-            <p class="text-light">{{ circle.description }}</p>
+<!-- Hero: banner image (set by the founder) with icon, name, description, members -->
+<section class="c-hero">
+    {% if circle.banner_url %}<img class="c-banner" src="{{ circle.banner_url }}" alt="">{% endif %}
+    <div class="c-hero-shade"></div>
+    <div class="c-hero-inner">
+        {% if circle.icon_url %}
+            <img class="c-icon" src="{{ circle.icon_url }}" alt="{{ circle.name }} icon">
+        {% else %}
+            <span class="c-icon c-icon-default">{{ circle.initial }}</span>
         {% endif %}
-        <div class="d-flex align-items-center gap-3 text-muted small mb-2">
-            <span>
-                <span class="material-icons align-middle" style="font-size: 16px;">group</span>
-                {{ circle.member_count }} members
-            </span>
-            <span>
-                <span class="material-icons align-middle" style="font-size: 16px;">rate_review</span>
-                {{ reviews|length }} reviews
-            </span>
+
+        <div class="c-hero-text">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <h1 class="c-name">{{ circle.name }}</h1>
+                <span class="c-topic">{{ circle.get_topic_type_display }}: {{ circle.topic_value }}</span>
+            </div>
+            {% if circle.description %}
+                <p class="c-desc">{{ circle.description }}</p>
+            {% endif %}
+            <div class="c-stats">
+                <span><span class="material-icons">group</span> {{ member_count }} member{{ member_count|pluralize }}</span>
+                <span><span class="material-icons">rate_review</span> {{ review_count }} review{{ review_count|pluralize }}</span>
+                {% if founder %}
+                <span><span class="material-icons">shield</span> Founded by
+                    <a href="{% url 'profile' founder.username %}">@{{ founder.username }}</a></span>
+                {% endif %}
+            </div>
         </div>
 
-        {% if user.is_authenticated %}
-            {% if is_member %}
-                <form method="post" action="{% url 'leave_circle' circle.slug %}" class="d-inline">
-                    {% csrf_token %}
-                    <button class="btn btn-outline-danger btn-sm mt-2">
-                        {% if is_founder %}You founded this circle{% else %}Leave Circle{% endif %}
-                    </button>
-                </form>
+        <div class="c-actions">
+            {% if user.is_authenticated %}
+                {% if is_member %}
+                    {% if is_founder %}
+                        <a href="{% url 'circle_edit' circle.slug %}" class="btn btn-sm btn-outline-light">
+                            <span class="material-icons align-middle" style="font-size:16px;">edit</span> Edit circle
+                        </a>
+                    {% else %}
+                        <form method="post" action="{% url 'leave_circle' circle.slug %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-light">Leave circle</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <form method="post" action="{% url 'join_circle' circle.slug %}">
+                        {% csrf_token %}
+                        <button class="btn btn-warning">Join circle</button>
+                    </form>
+                {% endif %}
             {% else %}
-                <form method="post" action="{% url 'join_circle' circle.slug %}" class="d-inline">
-                    {% csrf_token %}
-                    <button class="btn btn-warning btn-sm mt-2">Join Circle</button>
-                </form>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-warning">Log in to join</a>
             {% endif %}
-        {% else %}
-            <a href="{% url 'login' %}" class="btn btn-outline-warning btn-sm mt-2">Login to join</a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured movies (filled in by JS from TMDb, based on the circle's topic) -->
+<section class="fm" id="featured" data-url="{% url 'circle_featured' circle.slug %}" hidden>
+    <div class="fm-head">
+        <h2>Featured movies</h2>
+        <div class="fm-tabs" id="fm-tabs"></div>
+    </div>
+    <div class="fm-strip" id="fm-strip"></div>
+</section>
+
+<div class="row g-4 mt-1" id="circle-root"
+     data-slug="{{ circle.slug }}"
+     data-member="{{ is_member|yesno:'1,0' }}"
+     data-auth="{{ user.is_authenticated|yesno:'1,0' }}"
+     data-messages-url="{% url 'circle_messages' circle.slug %}"
+     data-send-url="{% url 'circle_message_send' circle.slug %}"
+     data-delete-url="{% url 'circle_message_delete' circle.slug 0 %}"
+     data-login-url="{% url 'login' %}?next={{ request.path }}">
+
+    <!-- Feed -->
+    <div class="col-lg-8">
+        <div class="c-feed-bar">
+            <div class="c-tabs">
+                <a href="?sort=top&t={{ window }}" class="{% if sort == 'top' %}active{% endif %}">Top</a>
+                <a href="?sort=new" class="{% if sort == 'new' %}active{% endif %}">New</a>
+                <a href="?sort=controversial&t={{ window }}" class="{% if sort == 'controversial' %}active{% endif %}">Controversial</a>
+            </div>
+            {% if sort != 'new' %}
+            <div class="dropdown">
+                <button class="c-window dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    {% for key, label in window_labels %}{% if key == window %}{{ label }}{% endif %}{% endfor %}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                    {% for key, label in window_labels %}
+                        <li><a class="dropdown-item {% if key == window %}active{% endif %}"
+                               href="?sort={{ sort }}&t={{ key }}">{{ label }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+
+        <div id="review-feed">
+            {% include "circles/_review_cards.html" %}
+        </div>
+
+        {% if not reviews %}
+            <div class="c-empty">
+                <span class="material-icons">rate_review</span>
+                <p>No reviews in this circle yet.</p>
+                {% if is_member %}
+                    <a href="{% url 'search' %}" class="btn btn-warning btn-sm">Find a movie and tag your review here</a>
+                {% elif user.is_authenticated %}
+                    <p class="small text-muted">Join the circle, then tag a review to it when you write one.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if page.has_next %}
+            <div class="text-center mt-3">
+                <button id="more-btn" class="btn btn-outline-warning"
+                        data-next="{{ page.next_page_number }}"
+                        data-sort="{{ sort }}" data-t="{{ window }}">Show more reviews</button>
+            </div>
         {% endif %}
     </div>
 
-    <!-- Members -->
-    <div class="col-md-4">
-        <div class="card bg-dark border-secondary">
-            <div class="card-header border-secondary">
-                <h6 class="mb-0 text-warning">Members</h6>
+    <!-- Chatroom -->
+    <div class="col-lg-4">
+        <aside class="chat">
+            <header class="chat-head">
+                <span class="material-icons">forum</span> Chatroom
+            </header>
+            <div class="chat-log" id="chat-log" aria-live="polite">
+                <div class="chat-note">Loading…</div>
             </div>
-            <div class="card-body">
-                {% for m in members %}
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <a href="{% url 'profile' m.user.username %}" class="text-warning text-decoration-none small">
-                            @{{ m.user.username }}
-                        </a>
-                        {% if m.role == 'founder' %}
-                            <span class="circle-badge">Founder</span>
-                        {% endif %}
-                    </div>
-                {% empty %}
-                    <p class="text-muted small mb-0">No members yet.</p>
-                {% endfor %}
-            </div>
-        </div>
+            {% if is_member %}
+                <form class="chat-form" id="chat-form" autocomplete="off">
+                    <input type="text" id="chat-input" maxlength="500"
+                           placeholder="Message {{ circle.name }}…" aria-label="Message">
+                    <button type="submit" class="btn btn-warning btn-sm">Send</button>
+                </form>
+            {% elif user.is_authenticated %}
+                <div class="chat-locked">Join this circle to chat.</div>
+            {% else %}
+                <div class="chat-locked"><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> and join to chat.</div>
+            {% endif %}
+        </aside>
     </div>
 </div>
+{% endblock %}
 
-<hr class="border-secondary my-4">
-
-<h3 class="text-warning mb-3">Reviews in this circle</h3>
-
-{% if reviews %}
-    {% for review in reviews %}
-    <div class="review-card p-3 mb-3">
-        <div class="d-flex justify-content-between align-items-start">
-            <div>
-                <a href="{% url 'profile' review.user.username %}" class="text-warning text-decoration-none">
-                    <strong>@{{ review.user.username }}</strong>
-                </a>
-                <span class="text-muted small ms-2">{{ review.created_at|date:"M d, Y" }}</span>
-            </div>
-            <span class="star-rating">
-                {% for i in "12345" %}
-                    {% if forloop.counter <= review.rating %}
-                        <span class="material-icons" style="font-size: 1.1rem; vertical-align: middle; color: #E5B143;">star</span>
-                    {% else %}
-                        <span class="material-icons" style="font-size: 1.1rem; vertical-align: middle; color: #555;">star_border</span>
-                    {% endif %}
-                {% endfor %}
-            </span>
-        </div>
-        <h6 class="text-light mt-2 mb-1">
-            <a href="{% url 'movie_detail' review.movie.tmdb_id %}" class="text-decoration-none text-light">
-                {{ review.movie.title }}
-            </a>
-        </h6>
-        <p class="text-light small mb-2">{{ review.body|truncatewords:40 }}</p>
-        <a href="{% url 'review_detail' review.id %}" class="text-warning text-decoration-none small">
-            View full review →
-        </a>
-    </div>
-    {% endfor %}
-{% else %}
-    <p class="text-muted text-center py-4">
-        No reviews in this circle yet.
-        {% if user.is_authenticated and is_member %}
-            <a href="{% url 'home' %}" class="text-warning">Find a movie and tag your review to this circle.</a>
-        {% endif %}
-    </p>
-{% endif %}
+{% block extra_scripts %}
+<script src="{% static 'js/circle.js' %}?v=2"></script>
 {% endblock %}
