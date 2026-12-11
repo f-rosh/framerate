@@ -1,0 +1,16 @@
+{% if shown %}
+<span class="cr-stack">
+    {% for c in shown %}
+        <a href="{% url 'circle_detail' c.slug %}" class="cr-circle-link" title="{{ c.name }}"
+           aria-label="Tagged in circle: {{ c.name }}">
+            {% include "circles/_circle_icon.html" with circle=c size="md" %}
+        </a>
+    {% endfor %}
+    {% if hidden %}
+        <a href="{% url 'review_detail' review.id %}" class="cr-circle-link cr-more"
+           title="Also in: {{ hidden_names }}" aria-label="{{ hidden|length }} more circles: {{ hidden_names }}">
+            <span class="ci ci-md">{{ hidden|length }}+</span>
+        </a>
+    {% endif %}
+</span>
+{% endif %}

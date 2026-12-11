@@ -4,7 +4,8 @@ from .models import Review, Vote, Comment
 # Register your models here.
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
-    list_display = ('user', 'movie', 'rating', 'circle', 'created_at')
+    list_display = ('user', 'movie', 'rating', 'created_at')
+    filter_horizontal = ('circles',)
     list_filter = ('rating', 'created_at')
     search_fields = ('user__username', 'movie__title', 'body')
 

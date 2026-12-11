@@ -1,3 +1,4 @@
+{% load circle_tags %}
 {% for review in reviews %}
 <article class="cr-card" id="review-{{ review.id }}" data-review-id="{{ review.id }}">
     <div class="cr-main">
@@ -12,9 +13,6 @@
                 <span class="text-muted">posted a review for</span>
                 <a href="{% url 'movie_detail' review.movie.tmdb_id %}" class="cr-movie">{{ review.movie.title }}</a>
                 <div class="cr-date">{{ review.created_at|date:"M j, Y" }}
-                    {% if review.circle and not in_circle %}
-                        · <a class="circle-badge text-decoration-none" href="{% url 'circle_detail' review.circle.slug %}">{{ review.circle.name }}</a>
-                    {% endif %}
                 </div>
             </div>
         </div>
@@ -59,6 +57,7 @@
             <a class="cr-link" href="{% url 'review_detail' review.id %}">
                 <span class="material-icons">chat_bubble_outline</span>{{ review.comments.count }}
             </a>
+            {% circle_stack review %}
             <a class="cr-link ms-auto" href="{% url 'review_detail' review.id %}">Read full review →</a>
             {% if is_founder %}
                 <form method="post" action="{% url 'circle_untag' circle.slug review.id %}"

@@ -1,64 +1,81 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Sign Up — FrameRate{% endblock %}
 
+{% block extra_head %}
+<style>
+.auth-card { background: linear-gradient(160deg, #1c1c22, #141417);
+             border: 1px solid rgba(245,245,240,0.1); border-radius: 18px;
+             padding: 2.25rem 2rem; }
+.auth-brand { text-align: center; margin-bottom: 0.5rem; }
+.auth-brand .material-icons { color: #E5B143; font-size: 2.25rem; vertical-align: -0.18em; }
+.auth-brand h1 { display: inline; font-size: 1.6rem; font-weight: 800; color: #F5F5F0; margin-left: 6px; }
+.auth-sub { text-align: center; color: #8a8a90; font-size: 0.9rem; margin-bottom: 1.5rem; }
+.auth-label { font-weight: 500; display: flex; align-items: center; gap: 0.4rem; }
+.auth-label .material-icons { font-size: 18px; color: #E5B143; }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card bg-dark border-secondary">
-            <div class="card-body">
-                <h2 class="text-center text-warning mb-4">Join FrameRate</h2>
-                
-                {% if form.errors %}
-                    <div class="alert alert-danger">
-                        Please fix the errors below.
-                    </div>
-                {% endif %}
-                
-                <form method="post">
-                    {% csrf_token %}
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Username</label>
-                        {{ form.username }}
-                        {% if form.username.errors %}
-                            <div class="text-danger small">{{ form.username.errors|join:", " }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        {{ form.email }}
-                        {% if form.email.errors %}
-                            <div class="text-danger small">{{ form.email.errors|join:", " }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        {{ form.password }}
-                        {% if form.password.errors %}
-                            <div class="text-danger small">{{ form.password.errors|join:", " }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Confirm Password</label>
-                        {{ form.password_confirm }}
-                        {% if form.password_confirm.errors %}
-                            <div class="text-danger small">{{ form.password_confirm.errors|join:", " }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-warning">Create Account</button>
-                    </div>
-                </form>
-                
-                <p class="text-center mt-3 mb-0">
-                    <small>Already have an account? <a href="{% url 'login' %}" class="text-warning">Login</a></small>
-                </p>
+    <div class="col-md-6 col-sm-10">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <span class="material-icons">star</span><h1>FrameRate</h1>
             </div>
+            <p class="auth-sub">Create an account to start rating and reviewing.</p>
+
+            {% if form.errors %}
+                <div class="alert alert-danger py-2">
+                    <span class="material-icons align-middle" style="font-size:18px;">error</span>
+                    Please fix the errors below.
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label auth-label"><span class="material-icons">person</span> Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="text-danger small">{{ form.username.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label auth-label"><span class="material-icons">mail</span> Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="text-danger small">{{ form.email.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label auth-label"><span class="material-icons">lock</span> Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="text-danger small">{{ form.password.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label auth-label"><span class="material-icons">lock</span> Confirm Password</label>
+                    {{ form.password_confirm }}
+                    {% if form.password_confirm.errors %}
+                        <div class="text-danger small">{{ form.password_confirm.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-warning"><span class="material-icons align-middle" style="font-size:18px;">person_add</span> Create Account</button>
+                </div>
+            </form>
+
+            <p class="text-center mt-3 mb-0">
+                <small>Already have an account? <a href="{% url 'login' %}" class="text-warning">Login</a></small>
+            </p>
         </div>
     </div>
 </div>

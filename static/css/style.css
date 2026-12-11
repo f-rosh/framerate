@@ -702,3 +702,248 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .pf-circle:hover { border-color: #E5B143; color: #F5F5F0; }
 .pf-circle .ci-md { width: 34px; height: 34px; }
 .pf-circle .ci-md.ci-default { font-size: 1rem; }
+
+/* ===== Carousel controls (FrameRate polish) ===== */
+.carousel-control-prev,
+.carousel-control-next {
+    width: 6%;
+    opacity: 0.75;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.carousel-control-prev:hover,
+.carousel-control-next:hover {
+    opacity: 1;
+}
+
+/* Remove circle background for simple, clean arrows */
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: transparent !important;
+    background-image: none !important;
+    filter: none !important; /* Prevents Bootstrap dark-mode inversion */
+    position: relative;
+}
+
+/* Draw crisp white chevrons */
+.carousel-control-prev-icon::before,
+.carousel-control-next-icon::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-color: rgba(255, 255, 255, 0.85);
+    border-style: solid;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.carousel-control-prev-icon::before {
+    left: 55%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-width: 0 0 3px 3px;
+}
+
+.carousel-control-next-icon::before {
+    left: 45%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-width: 3px 3px 0 0;
+}
+
+/* Highlight arrow symbol in gold on hover */
+.carousel-control-prev:hover .carousel-control-prev-icon::before,
+.carousel-control-next:hover .carousel-control-next-icon::before {
+    border-color: #E5B143;
+}
+
+/* ===== Indicator Dots ===== */
+/* Inactive: Black circle with yellow outline */
+.carousel-indicators [data-bs-target] {
+    box-sizing: border-box !important;
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 50% !important;
+    background-color: #0E0E10 !important;
+    border: 2px solid #E5B143 !important;
+    opacity: 1 !important;
+    margin: 0 6px !important;
+    padding: 0 !important;
+    transition: all 0.2s ease;
+}
+
+.carousel-indicators [data-bs-target]:hover {
+    transform: scale(1.15);
+}
+
+/* Active: Yellow fill with black outline */
+.carousel-indicators .active {
+    background-color: #E5B143 !important;
+    border-color: #0E0E10 !important;
+    box-shadow: 0 0 0 1px #E5B143; /* Keeps the black border distinct against dark images */
+}
+
+
+/* ===== Circle icon: inline link in the review card foot row =====
+   Bigger than a tiny badge — sits next to the comment icon so you can
+   tell which circle a review was tagged to at a glance. Hover reveals
+   the circle name via the link's title attribute. */
+.cr-circle-link {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 4px;
+    line-height: 0;
+    text-decoration: none;
+    transition: transform 0.15s ease;
+}
+.cr-circle-link:hover { transform: translateY(-1px); }
+.cr-circle-link .ci-md { width: 32px; height: 32px; border-width: 1.5px; }
+.cr-circle-link .ci-md.ci-default { font-size: 0.95rem; }
+
+
+/* ===== Movie detail page ===== */
+.md-hero {
+    position: relative;
+    min-height: 420px;
+    background: #16161a;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 36px;
+}
+.md-hero-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 36px 48px;
+    min-height: 420px;
+}
+.md-poster {
+    flex-shrink: 0;
+    width: 220px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.6);
+    border: 1px solid rgba(245,245,240,0.2);
+}
+.md-poster img { width: 100%; display: block; }
+.md-poster-empty {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; aspect-ratio: 2/3; background: #16161a;
+    color: #6a6a70;
+}
+.md-poster-empty .material-icons { font-size: 64px; }
+
+.md-info { max-width: 620px; }
+.md-title {
+    font-size: 2.4rem; font-weight: 800; letter-spacing: -0.02em;
+    margin: 0 0 8px; color: #F5F5F0;
+}
+.md-community {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 12px; color: #E5B143;
+}
+.md-community .material-icons { font-size: 1.2rem; }
+.md-community strong { font-size: 1.1rem; }
+.md-genres { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.md-genres .badge { font-weight: 600; }
+.md-plot {
+    color: #dcdcd6; margin-bottom: 18px; line-height: 1.55;
+}
+.md-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.md-section { margin-top: 36px; }
+
+/* Cast & crew horizontal scroller */
+.md-people {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 4px 4px 14px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+}
+.md-people::-webkit-scrollbar { height: 8px; }
+.md-people::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 4px; }
+.md-people::-webkit-scrollbar-thumb { background: rgba(229,177,67,0.4); border-radius: 4px; }
+.md-people::-webkit-scrollbar-thumb:hover { background: rgba(229,177,67,0.6); }
+
+.md-person {
+    flex: 0 0 auto;
+    width: 110px;
+    text-align: center;
+    scroll-snap-align: start;
+    text-decoration: none;
+    color: #F5F5F0;
+}
+.md-person img,
+.md-person-empty {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(245,245,240,0.15);
+    background: #16161a;
+    display: block;
+    margin: 0 auto 8px;
+    transition: border-color 0.15s, transform 0.15s;
+}
+.md-person-empty {
+    display: flex; align-items: center; justify-content: center;
+    color: #6a6a70;
+}
+.md-person-empty .material-icons { font-size: 42px; }
+.md-person:hover img,
+.md-person:hover .md-person-empty {
+    border-color: #E5B143;
+    transform: translateY(-2px);
+}
+.md-person-name {
+    font-size: 0.85rem; font-weight: 600;
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.md-person-role {
+    font-size: 0.72rem; color: #a9a9a3;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .md-hero-inner { flex-direction: column; align-items: flex-start; padding: 24px 20px; gap: 16px; }
+    .md-poster { width: 130px; }
+    .md-title { font-size: 1.6rem; }
+    .md-hero, .md-hero-inner { min-height: 0; }
+}
+
+/* ===== Alignment fixes: avatars + circle icons ===== */
+/* Same face-friendly crop everywhere (the profile page used "top", cards used "center") */
+.fr-avatar, .ci { object-position: center 25%; }
+.fr-avatar { vertical-align: middle; }
+/* The default circle icon is a letter centered with flexbox. .cr-circle-link used to force
+   display:block (and line-height:0) on it, which threw the letter out of the circle. */
+.ci-default { line-height: 1; padding-top: 0; }
+.cr-circle-link .ci-default { display: flex; align-items: center; justify-content: center; line-height: 1; }
+.cr-circle-link .ci:not(.ci-default) { display: block; }
+.ci { vertical-align: middle; }
+
+
+/* ===== Layered circle icons on review cards (max 3 bubbles, last one "N+") ===== */
+.cr-stack { display: inline-flex; align-items: center; margin-left: 4px; }
+.cr-stack .cr-circle-link { margin-left: 0; position: relative; }
+.cr-stack .cr-circle-link + .cr-circle-link { margin-left: -10px; }
+.cr-stack .cr-circle-link:nth-child(1) { z-index: 3; }
+.cr-stack .cr-circle-link:nth-child(2) { z-index: 2; }
+.cr-stack .cr-circle-link:nth-child(3) { z-index: 1; }
+.cr-stack .cr-circle-link .ci { box-shadow: 0 0 0 2px #1F1F25; }   /* ring so overlapping icons stay distinct */
+.cr-stack .cr-circle-link:hover { z-index: 5; }
+.cr-stack .cr-circle-link.cr-more .ci {
+    display: flex; align-items: center; justify-content: center;
+    background: #2b2b33; color: #E5B143; font-size: 0.72rem; font-weight: 800; line-height: 1;
+    padding-left: 9px;   /* the first part of the bubble sits under the previous icon */
+}
+.cr-stack .cr-circle-link.cr-more:first-child .ci { padding-left: 0; }

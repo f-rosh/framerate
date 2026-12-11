@@ -1,44 +1,106 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{% if review %}Edit Review{% else %}Write a Review{% endif %} — FrameRate{% endblock %}
+
+{% block extra_head %}
+<style>
+.rf-card { background: #17171c; border: 1px solid rgba(245,245,240,0.1);
+           border-radius: 16px; padding: 1.75rem; }
+.rf-title { color: #E5B143; font-weight: 700; margin: 0 0 0.25rem; }
+.rf-movie { display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 1rem; margin-bottom: 1.5rem;
+            background: #1c1c22; border: 1px solid rgba(245,245,240,0.08); border-radius: 12px; }
+.rf-movie img { width: 52px; height: 78px; object-fit: cover; border-radius: 6px; flex: 0 0 auto; }
+.rf-movie-empty { width: 52px; height: 78px; border-radius: 6px; background: #2a2a31; display: flex;
+                  align-items: center; justify-content: center; color: #555; flex: 0 0 auto; }
+.rf-movie-name { font-weight: 600; color: #F5F5F0; }
+.rf-movie-sub { font-size: 0.85rem; color: #8a8a90; }
+.rf-label { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; margin-bottom: 0.4rem; }
+.rf-label .material-icons { font-size: 18px; color: #E5B143; }
+
+.rf-circles { display: flex; flex-wrap: wrap; gap: 8px; }
+.rf-circle-chip { position: relative; cursor: pointer; margin: 0; }
+.rf-circle-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.rf-circle-chip span {
+    display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 0.9rem;
+    border: 1px solid rgba(245,245,240,0.25); color: #c4c4be; transition: all .15s;
+}
+.rf-circle-chip:hover span { border-color: #E5B143; color: #F5F5F0; }
+.rf-circle-chip input:checked + span { background: #E5B143; border-color: #E5B143; color: #0E0E10; font-weight: 700; }
+.rf-circle-chip input:checked + span::before { content: "✓ "; }
+.rf-circle-chip input:focus-visible + span { outline: 2px solid #E5B143; outline-offset: 2px; }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
 <div class="col-md-8">
-<div class="card bg-dark border-secondary">
-<div class="card-body">
+<div class="rf-card">
 {% if review %}
-<h2 class="text-warning mb-1">Edit Review</h2>
-<p class="text-muted small mb-4">{{ review.movie.title }}</p>
+    <h2 class="rf-title"><span class="material-icons align-middle" style="font-size:24px;">edit_note</span> Edit Review</h2>
 {% else %}
-<h2 class="text-warning mb-1">Write a Review</h2>
-<p class="text-muted small mb-4">{{ movie_data.title }} ({{ movie_data.release_year }})</p>
+    <h2 class="rf-title"><span class="material-icons align-middle" style="font-size:24px;">rate_review</span> Write a Review</h2>
 {% endif %}
+
+<div class="rf-movie">
+    {% if review %}
+        {% if review.movie.poster_url %}
+            <img src="{{ review.movie.poster_url }}" alt="{{ review.movie.title }}">
+        {% else %}
+            <div class="rf-movie-empty"><span class="material-icons">movie</span></div>
+        {% endif %}
+        <div>
+            <div class="rf-movie-name">{{ review.movie.title }}</div>
+        </div>
+    {% else %}
+        {% if movie_data.movie.poster_url %}
+            <img src="{{ movie_data.movie.poster_url }}" alt="{{ movie_data.title }}">
+        {% else %}
+            <div class="rf-movie-empty"><span class="material-icons">movie</span></div>
+        {% endif %}
+        <div>
+            <div class="rf-movie-name">{{ movie_data.title }}</div>
+            <div class="rf-movie-sub">{{ movie_data.release_year }}</div>
+        </div>
+    {% endif %}
+</div>
 
 <form method="post">
 {% csrf_token %}
 
 <div class="mb-4">
-<label class="form-label">Rating</label>
-<div class="d-flex gap-1 star-group">
-{% for radio in form.rating %}
-<label class="star-label" style="cursor: pointer;">
-{{ radio.tag }}
-<span class="material-icons star" style="font-size: 2rem;">star</span>
-</label>
-{% endfor %}
-</div>
-</div>
-
-<div class="mb-3">
-<label class="form-label">Tag to a circle (optional)</label>
-{{ form.circle }}
-<div class="form-text">Only circles you've joined appear here.</div>
+    <div class="rf-label"><span class="material-icons">star_rate</span> Rating</div>
+    <div class="d-flex gap-1 star-group">
+    {% for radio in form.rating %}
+    <label class="star-label" style="cursor: pointer;">
+    {{ radio.tag }}
+    <span class="material-icons star" style="font-size: 2rem;">star</span>
+    </label>
+    {% endfor %}
+    </div>
 </div>
 
 <div class="mb-3">
-<label class="form-label">Your Review</label>
-{{ form.body }}
+    <div class="rf-label"><span class="material-icons">groups</span> Tag to circles (optional)</div>
+    {% if form.circles.field.queryset %}
+    <div class="rf-circles">
+        {% for ch in form.circles %}
+        <label class="rf-circle-chip">
+            {{ ch.tag }}
+            <span>{{ ch.choice_label }}</span>
+        </label>
+        {% endfor %}
+    </div>
+    <div class="form-text">Pick as many as fit — the review shows up in every circle you tag. Only circles you've joined appear here.</div>
+    {% else %}
+    <div class="form-text">You haven't joined any circles yet. <a href="{% url 'circle_list' %}" class="text-warning">Browse circles</a> to tag reviews.</div>
+    {% endif %}
+    {{ form.circles.errors }}
+</div>
+
+<div class="mb-3">
+    <div class="rf-label"><span class="material-icons">edit</span> Your Review</div>
+    {{ form.body }}
 </div>
 
 <div class="d-flex gap-2">
@@ -52,7 +114,6 @@
 {% endif %}
 </div>
 </form>
-</div>
 </div>
 </div>
 </div>

@@ -12,7 +12,7 @@ from reviews.ranking import (
 from .models import Circle, CircleMembership, CircleMessage
 from .forms import CircleCreateForm, CircleEditForm
 from .activity import circle_activity
-from .featured import featured_for
+from .featured import featured_for, GENRE_NAMES
 
 REVIEWS_PER_PAGE = 6
 CHAT_HISTORY = 60
@@ -128,7 +128,7 @@ def circle_create_view(request):
             return redirect('circle_detail', slug=circle.slug)
     else:
         form = CircleCreateForm()
-    return render(request, 'circles/circle_form.html', {'form': form})
+    return render(request, 'circles/circle_form.html', {'form': form, 'genre_names': GENRE_NAMES})
 
 
 @login_required
@@ -179,7 +179,7 @@ def circle_edit_view(request, slug):
     else:
         form = CircleEditForm(instance=circle)
     return render(request, 'circles/circle_form.html', {
-        'form': form, 'circle': circle, 'editing': True,
+        'form': form, 'circle': circle, 'editing': True, 'genre_names': GENRE_NAMES,
     })
 
 
@@ -194,8 +194,7 @@ def untag_review_view(request, slug, review_id):
         messages.error(request, "Only the founder can do that.")
         return redirect('circle_detail', slug=slug)
     review = get_object_or_404(circle.review_set, id=review_id)
-    review.circle = None
-    review.save(update_fields=['circle'])
+    review.circles.remove(circle)
     messages.success(request, "Review removed from this circle.")
     return redirect('circle_detail', slug=slug)
 

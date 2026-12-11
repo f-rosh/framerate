@@ -35,6 +35,7 @@ def write_review_view(request, tmdb_id):
             review.user = request.user
             review.movie = movie
             review.save()
+            form.save_m2m()    # the tagged circles
             messages.success(request, "Review posted!")
             return redirect('review_detail', review_id=review.id)
     else:
@@ -172,7 +173,7 @@ def review_list_view(request):
     if window not in WINDOWS:
         window = 'all'
 
-    base = Review.objects.select_related('user', 'user__profile', 'movie', 'circle')
+    base = Review.objects.select_related('user', 'user__profile', 'movie')
     uses_window = tab in ('popular', 'controversial')
     if tab == 'latest':
         qs = ranked_reviews(base, 'new', 'all')

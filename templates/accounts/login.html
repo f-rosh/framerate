@@ -1,42 +1,59 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Login — FrameRate{% endblock %}
 
+{% block extra_head %}
+<style>
+.auth-card { background: linear-gradient(160deg, #1c1c22, #141417);
+             border: 1px solid rgba(245,245,240,0.1); border-radius: 18px;
+             padding: 2.25rem 2rem; }
+.auth-brand { text-align: center; margin-bottom: 0.5rem; }
+.auth-brand .material-icons { color: #E5B143; font-size: 2.25rem; vertical-align: -0.18em; }
+.auth-brand h1 { display: inline; font-size: 1.6rem; font-weight: 800; color: #F5F5F0; margin-left: 6px; }
+.auth-sub { text-align: center; color: #8a8a90; font-size: 0.9rem; margin-bottom: 1.5rem; }
+.auth-label { font-weight: 500; display: flex; align-items: center; gap: 0.4rem; }
+.auth-label .material-icons { font-size: 18px; color: #E5B143; }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card bg-dark border-secondary">
-            <div class="card-body">
-                <h2 class="text-center text-warning mb-4">Login to FrameRate</h2>
-                
-                {% if form.errors %}
-                    <div class="alert alert-danger">
-                        Invalid username or password.
-                    </div>
-                {% endif %}
-                
-                <form method="post">
-                    {% csrf_token %}
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Username</label>
-                        <input type="text" name="username" class="form-control" autocomplete="username">
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" autocomplete="current-password">
-                    </div>
-                    
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-warning">Login</button>
-                    </div>
-                </form>
-                
-                <p class="text-center mt-3 mb-0">
-                    <small>New here? <a href="{% url 'signup' %}" class="text-warning">Sign up</a></small>
-                </p>
+    <div class="col-md-5 col-sm-8">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <span class="material-icons">star</span><h1>FrameRate</h1>
             </div>
+            <p class="auth-sub">Welcome back. Log in to keep rating.</p>
+
+            {% if form.errors %}
+                <div class="alert alert-danger py-2">
+                    <span class="material-icons align-middle" style="font-size:18px;">error</span>
+                    Invalid username or password.
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label auth-label"><span class="material-icons">person</span> Username</label>
+                    <input type="text" name="username" class="form-control" autocomplete="username">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label auth-label"><span class="material-icons">lock</span> Password</label>
+                    <input type="password" name="password" class="form-control" autocomplete="current-password">
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-warning"><span class="material-icons align-middle" style="font-size:18px;">login</span> Login</button>
+                </div>
+            </form>
+
+            <p class="text-center mt-3 mb-0">
+                <small>New here? <a href="{% url 'signup' %}" class="text-warning">Sign up</a></small>
+            </p>
         </div>
     </div>
 </div>

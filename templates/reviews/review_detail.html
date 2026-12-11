@@ -2,142 +2,340 @@
 
 {% block title %}{{ review.movie.title }} — Review by {{ review.user.username }}{% endblock %}
 
+{% block extra_head %}
+<style>
+  .rd-container { max-width: 1100px; margin: 0 auto; }
+
+  /* Review card */
+  .rd-review-card {
+    background: #15151a;
+    border: 1px solid #232328;
+    border-radius: 0.75rem;
+    padding: 1.5rem 1.75rem;
+  }
+  .rd-review-head {
+    display: flex; align-items: center; gap: 0.85rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #232328;
+    margin-bottom: 1rem;
+  }
+  .rd-avatar, .rd-avatar-fallback {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid #2f2f36; flex-shrink: 0;
+  }
+  .rd-avatar { object-fit: cover; background: #232328; }
+  .rd-avatar-fallback {
+    background: #232328; color: #9a9a9f;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rd-avatar-fallback .material-icons { font-size: 1.3rem; }
+  .rd-username { color: #F5F5F0; font-weight: 600; font-size: 1rem; text-decoration: none; }
+  .rd-username:hover { color: #E5B143; }
+  .rd-meta { color: #6b6b70; font-size: 0.8rem; }
+  .rd-edited { color: #6b6b70; font-size: 0.78rem; font-style: italic; }
+  .rd-circle-badge {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    background: rgba(229,177,67,0.12);
+    color: #E5B143;
+    padding: 0.15rem 0.6rem;
+    border-radius: 1rem;
+    font-size: 0.75rem; font-weight: 600;
+    text-decoration: none;
+    border: 1px solid rgba(229,177,67,0.25);
+  }
+  .rd-circle-badge:hover { background: rgba(229,177,67,0.2); color: #E5B143; }
+  .rd-stars { color: #E5B143; display: inline-flex; align-items: center; gap: 1px; }
+  .rd-stars .material-icons { font-size: 1.2rem; }
+  .rd-stars .empty { color: #2f2f36; }
+  .rd-movie-title {
+    color: #E5B143; font-weight: 600; font-size: 1.25rem;
+    text-decoration: none; margin-bottom: 0.5rem; display: block;
+  }
+  .rd-movie-title:hover { text-decoration: underline; }
+  .rd-body { color: #d8d8dd; font-size: 0.98rem; line-height: 1.65; white-space: pre-wrap; }
+
+  /* Vote bar */
+  .rd-vote-bar {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding-top: 1rem; margin-top: 1rem;
+    border-top: 1px solid #232328;
+  }
+  .rd-vote-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 0.5rem;
+    background: #1a1a1d;
+    color: #9a9a9f;
+    border: 1px solid #232328;
+    font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .rd-vote-btn:hover { color: #F5F5F0; border-color: #2f2f36; }
+  .rd-vote-btn .material-icons { font-size: 1.1rem; }
+  .rd-vote-btn.active-like {
+    background: rgba(229,177,67,0.15);
+    color: #E5B143;
+    border-color: rgba(229,177,67,0.5);
+  }
+  .rd-vote-btn.active-dislike {
+    background: rgba(220,75,75,0.15);
+    color: #dc4b4b;
+    border-color: rgba(220,75,75,0.5);
+  }
+  .rd-vote-total {
+    color: #6b6b70; font-size: 0.8rem; margin-left: auto;
+    display: inline-flex; align-items: center; gap: 0.25rem;
+  }
+
+  /* Comments */
+  .rd-comments-card {
+    background: #15151a;
+    border: 1px solid #232328;
+    border-radius: 0.75rem; overflow: hidden;
+  }
+  .rd-comments-head {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #232328;
+    color: #F5F5F0; font-weight: 600;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .rd-comments-head .material-icons { color: #E5B143; }
+  .rd-comments-body { padding: 1.25rem 1.5rem; }
+  .rd-comment { padding: 0.75rem 0; border-bottom: 1px solid #1f1f24; }
+  .rd-comment:last-child { border-bottom: 0; }
+  .rd-comment-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+  .rd-comment-avatar, .rd-comment-avatar-fallback {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid #2f2f36; flex-shrink: 0;
+  }
+  .rd-comment-avatar { object-fit: cover; background: #232328; }
+  .rd-comment-avatar-fallback {
+    background: #232328; color: #6b6b70;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rd-comment-avatar-fallback .material-icons { font-size: 0.85rem; }
+  .rd-comment-user { color: #F5F5F0; font-weight: 600; font-size: 0.85rem; text-decoration: none; }
+  .rd-comment-user:hover { color: #E5B143; }
+  .rd-comment-date { color: #6b6b70; font-size: 0.72rem; margin-left: auto; }
+  .rd-comment-body { color: #c5c5ca; font-size: 0.88rem; line-height: 1.5; padding-left: 2.4rem; }
+  .rd-reply-btn {
+    background: transparent; border: 0;
+    color: #6b6b70; font-size: 0.78rem;
+    padding: 0.25rem 0; margin-top: 0.4rem;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem;
+  }
+  .rd-reply-btn:hover { color: #E5B143; }
+  .rd-reply-btn .material-icons { font-size: 0.9rem; }
+  .rd-reply-form {
+    margin-top: 0.6rem; margin-left: 2.4rem;
+    padding: 0.75rem;
+    background: #0E0E10;
+    border: 1px solid #232328;
+    border-radius: 0.5rem;
+  }
+  .rd-reply-form textarea, .rd-comment-form textarea {
+    background: #15151a; border: 1px solid #232328;
+    color: #F5F5F0; border-radius: 0.4rem;
+    font-size: 0.88rem;
+  }
+  .rd-reply-form textarea:focus, .rd-comment-form textarea:focus {
+    background: #15151a; border-color: #E5B143;
+    color: #F5F5F0; box-shadow: none;
+  }
+  .rd-reply-thread {
+    margin-left: 2.4rem;
+    padding-left: 1rem;
+    border-left: 2px solid #232328;
+    margin-top: 0.6rem;
+  }
+  .rd-btn-gold {
+    background: #E5B143; color: #0E0E10;
+    font-weight: 600; border: 0;
+    padding: 0.45rem 1rem; border-radius: 0.4rem;
+    transition: opacity 0.15s ease;
+  }
+  .rd-btn-gold:hover { opacity: 0.9; color: #0E0E10; }
+  .rd-empty { text-align: center; padding: 2rem 0; color: #6b6b70; }
+  .rd-empty .material-icons { font-size: 2.5rem; opacity: 0.5; }
+
+  /* Sidebar */
+  .rd-sidebar-card {
+    background: #15151a;
+    border: 1px solid #232328;
+    border-radius: 0.75rem; overflow: hidden;
+  }
+  .rd-sidebar-poster {
+    width: 100%; aspect-ratio: 2/3;
+    object-fit: cover; display: block;
+    background: #232328;
+  }
+  .rd-sidebar-body { padding: 1rem; text-align: center; }
+  .rd-sidebar-title { color: #E5B143; font-weight: 600; text-decoration: none; font-size: 0.95rem; }
+  .rd-sidebar-title:hover { text-decoration: underline; }
+  .rd-edit-btn {
+    display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+    background: transparent; color: #E5B143;
+    border: 1px solid #E5B143;
+    padding: 0.55rem; border-radius: 0.5rem;
+    text-decoration: none; font-weight: 600; font-size: 0.88rem;
+    transition: all 0.15s ease; margin-top: 0.75rem;
+  }
+  .rd-edit-btn:hover { background: rgba(229,177,67,0.12); color: #E5B143; }
+  .rd-edit-btn .material-icons { font-size: 1rem; }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="row">
+<div class="container py-4 rd-container">
+  <div class="row g-4">
     <div class="col-md-8">
-        <!-- Review -->
-        <div class="review-card p-4 mb-4">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div>
-                    <a href="{% url 'profile' review.user.username %}" class="text-warning text-decoration-none">
-                        <strong>@{{ review.user.username }}</strong>
-                    </a>
-                    <span class="text-muted small ms-2">{{ review.created_at|date:"M d, Y" }}</span>
-                    {% if review.created_at != review.updated_at %}
-                        <span class="text-muted small">(edited)</span>
-                    {% endif %}
-                    {% if review.circle %}
-                        <a href="{% url 'circle_detail' review.circle.slug %}" class="circle-badge text-decoration-none ms-2">
-                            {{ review.circle.name }}
-                        </a>
-                    {% endif %}
-                </div>
-                <span class="star-rating" style="font-size: 1.5rem; letter-spacing: 2px;">
-                    {% for i in "12345" %}
-                        {% if forloop.counter <= review.rating %}
-                            <span class="material-icons" style="font-size: 1.3rem; vertical-align: middle; color: #E5B143;">star</span>
-                        {% else %}
-                            <span class="material-icons" style="font-size: 1.3rem; vertical-align: middle; color: #555;">star_border</span>
-                        {% endif %}
-                    {% endfor %}
-                </span>
-            </div>
-
-            <h4 class="text-light mb-2">
-                <a href="{% url 'movie_detail' review.movie.tmdb_id %}" class="text-decoration-none text-light">
-                    {{ review.movie.title }}
+      <!-- Review card -->
+      <div class="rd-review-card">
+        <div class="rd-review-head">
+          {% if review.user.profile.avatar %}
+            <img src="{{ review.user.profile.avatar }}" alt="" class="rd-avatar">
+          {% else %}
+            <div class="rd-avatar-fallback"><span class="material-icons">person</span></div>
+          {% endif %}
+          <div class="flex-grow-1">
+            <a href="{% url 'profile' review.user.username %}" class="rd-username">@{{ review.user.username }}</a>
+            <div class="rd-meta">
+              {{ review.created_at|date:"M d, Y" }}
+              {% if review.created_at != review.updated_at %}<span class="rd-edited">· edited</span>{% endif %}
+              {% for c in review.circles.all %}
+                <a href="{% url 'circle_detail' c.slug %}" class="rd-circle-badge ms-2">
+                  <span class="material-icons" style="font-size:0.8rem;">group</span>{{ c.name }}
                 </a>
-            </h4>
-
-            <p class="text-light" style="white-space: pre-wrap;">{{ review.body }}</p>
-
-            <!-- Vote buttons -->
-            <div class="d-flex align-items-center gap-3 mt-3 pt-3 border-top border-secondary">
-                <button class="btn btn-sm {% if user_vote.vote_type == 'like' %}btn-warning{% else %}btn-outline-secondary{% endif %}"
-                        onclick="voteReview({{ review.id }}, 'like')" id="like-btn">
-                    👍 <span id="like-count">{{ likes }}</span>
-                </button>
-                <button class="btn btn-sm {% if user_vote.vote_type == 'dislike' %}btn-danger{% else %}btn-outline-secondary{% endif %}"
-                        onclick="voteReview({{ review.id }}, 'dislike')" id="dislike-btn">
-                    👎 <span id="dislike-count">{{ dislikes }}</span>
-                </button>
-                <span class="text-muted small ms-auto">{{ likes|add:dislikes }} total votes</span>
+              {% endfor %}
             </div>
+          </div>
+          <div class="rd-stars" title="{{ review.rating }}/5">
+            {% for i in "12345" %}
+              {% if forloop.counter <= review.rating %}
+                <span class="material-icons">star</span>
+              {% else %}
+                <span class="material-icons empty">star</span>
+              {% endif %}
+            {% endfor %}
+          </div>
         </div>
 
-        <!-- Comments -->
-        <div class="card bg-dark border-secondary">
-            <div class="card-header border-secondary">
-                <h5 class="mb-0 text-warning">Comments</h5>
-            </div>
-            <div class="card-body">
-                {% if comments %}
-                    {% for comment in comments %}
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between">
-                                <a href="{% url 'profile' comment.user.username %}" class="text-warning text-decoration-none small">
-                                    <strong>@{{ comment.user.username }}</strong>
-                                </a>
-                                <span class="text-muted" style="font-size: 11px;">{{ comment.created_at|date:"M d, Y" }}</span>
-                            </div>
-                            <p class="text-light small mb-2">{{ comment.body }}</p>
+        <a href="{% url 'movie_detail' review.movie.tmdb_id %}" class="rd-movie-title">{{ review.movie.title }}</a>
 
-                            {% if user.is_authenticated %}
-                                <button class="btn btn-sm btn-outline-secondary py-0 px-2"
-                                        onclick="document.getElementById('reply-{{ comment.id }}').style.display='block'">
-                                    Reply
-                                </button>
-                                <div id="reply-{{ comment.id }}" style="display: none;" class="mt-2">
-                                    <form method="post" action="{% url 'add_comment' review.id %}">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="parent_id" value="{{ comment.id }}">
-                                        <textarea name="body" class="form-control form-control-sm mb-2" rows="2" placeholder="Reply..." required></textarea>
-                                        <button type="submit" class="btn btn-sm btn-warning">Post Reply</button>
-                                    </form>
-                                </div>
-                            {% endif %}
+        <p class="rd-body">{{ review.body }}</p>
 
-                            {% for reply in comment.replies.all %}
-                                <div class="ms-4 mt-2 ps-3 border-start border-secondary">
-                                    <div class="d-flex justify-content-between">
-                                        <a href="{% url 'profile' reply.user.username %}" class="text-warning text-decoration-none small">
-                                            <strong>@{{ reply.user.username }}</strong>
-                                        </a>
-                                        <span class="text-muted" style="font-size: 11px;">{{ reply.created_at|date:"M d, Y" }}</span>
-                                    </div>
-                                    <p class="text-light small mb-0">{{ reply.body }}</p>
-                                </div>
-                            {% endfor %}
-                        </div>
-                        <hr class="border-secondary">
-                    {% endfor %}
-                {% else %}
-                    <p class="text-muted text-center py-3">No comments yet.</p>
-                {% endif %}
+        <!-- Vote buttons -->
+        <div class="rd-vote-bar">
+          <button class="rd-vote-btn {% if user_vote.vote_type == 'like' %}active-like{% endif %}"
+                  onclick="voteReview({{ review.id }}, 'like')" id="like-btn">
+            <span class="material-icons">thumb_up</span>
+            <span id="like-count">{{ likes }}</span>
+          </button>
+          <button class="rd-vote-btn {% if user_vote.vote_type == 'dislike' %}active-dislike{% endif %}"
+                  onclick="voteReview({{ review.id }}, 'dislike')" id="dislike-btn">
+            <span class="material-icons">thumb_down</span>
+            <span id="dislike-count">{{ dislikes }}</span>
+          </button>
+          <span class="rd-vote-total">
+            <span class="material-icons" style="font-size:0.9rem;">how_to_vote</span>
+            {{ likes|add:dislikes }} total
+          </span>
+        </div>
+      </div>
+
+      <!-- Comments -->
+      <div class="rd-comments-card mt-4">
+        <div class="rd-comments-head">
+          <span class="material-icons">forum</span>
+          Comments
+          <span class="ms-auto" style="color:#6b6b70;font-weight:400;font-size:0.85rem;">
+            {{ comments|length }}
+          </span>
+        </div>
+        <div class="rd-comments-body">
+          {% if comments %}
+            {% for comment in comments %}
+              <div class="rd-comment">
+                <div class="rd-comment-head">
+                  {% if comment.user.profile.avatar %}
+                    <img src="{{ comment.user.profile.avatar }}" alt="" class="rd-comment-avatar">
+                  {% else %}
+                    <div class="rd-comment-avatar-fallback"><span class="material-icons">person</span></div>
+                  {% endif %}
+                  <a href="{% url 'profile' comment.user.username %}" class="rd-comment-user">@{{ comment.user.username }}</a>
+                  <span class="rd-comment-date">{{ comment.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="rd-comment-body">{{ comment.body }}</div>
 
                 {% if user.is_authenticated %}
-                    <form method="post" action="{% url 'add_comment' review.id %}" class="mt-3">
-                        {% csrf_token %}
-                        <div class="mb-2">
-                            <textarea name="body" class="form-control" rows="3" placeholder="Write a comment..." required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-sm btn-warning">Post Comment</button>
+                  <button class="rd-reply-btn" onclick="document.getElementById('reply-{{ comment.id }}').style.display='block'">
+                    <span class="material-icons">reply</span>Reply
+                  </button>
+                  <div id="reply-{{ comment.id }}" style="display: none;" class="rd-reply-form">
+                    <form method="post" action="{% url 'add_comment' review.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                      <textarea name="body" class="form-control form-control-sm mb-2" rows="2" placeholder="Write a reply..." required></textarea>
+                      <button type="submit" class="rd-btn-gold">Post Reply</button>
                     </form>
-                {% else %}
-                    <p class="text-muted text-center mt-3">
-                        <a href="{% url 'login' %}" class="text-warning">Login</a> to comment.
-                    </p>
+                  </div>
                 {% endif %}
+
+                {% for reply in comment.replies.all %}
+                  <div class="rd-reply-thread">
+                    <div class="rd-comment-head">
+                      {% if reply.user.profile.avatar %}
+                        <img src="{{ reply.user.profile.avatar }}" alt="" class="rd-comment-avatar">
+                      {% else %}
+                        <div class="rd-comment-avatar-fallback"><span class="material-icons">person</span></div>
+                      {% endif %}
+                      <a href="{% url 'profile' reply.user.username %}" class="rd-comment-user">@{{ reply.user.username }}</a>
+                      <span class="rd-comment-date">{{ reply.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="rd-comment-body">{{ reply.body }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="rd-empty">
+              <span class="material-icons">chat_bubble_outline</span>
+              <p class="mt-2 mb-0">No comments yet. Start the conversation!</p>
             </div>
+          {% endif %}
+
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'add_comment' review.id %}" class="mt-4 rd-comment-form">
+              {% csrf_token %}
+              <textarea name="body" class="form-control mb-2" rows="3" placeholder="Write a comment..." required></textarea>
+              <button type="submit" class="rd-btn-gold">Post Comment</button>
+            </form>
+          {% else %}
+            <p class="text-center mt-4" style="color:#6b6b70;">
+              <a href="{% url 'login' %}" style="color:#E5B143;">Login</a> to join the discussion.
+            </p>
+          {% endif %}
         </div>
+      </div>
     </div>
 
     <!-- Sidebar -->
     <div class="col-md-4">
-        <div class="card bg-dark border-secondary">
-            <div class="card-body text-center">
-                {% if review.movie.poster_url %}
-                    <img src="{{ review.movie.poster_url }}" class="img-fluid rounded mb-2" alt="{{ review.movie.title }}">
-                {% endif %}
-                <a href="{% url 'movie_detail' review.movie.tmdb_id %}" class="text-warning text-decoration-none">
-                    <strong>{{ review.movie.title }}</strong>
-                </a>
-            </div>
-        </div>
-        {% if review.user == request.user %}
-            <a href="{% url 'edit_review' review.id %}" class="btn btn-outline-warning w-100 mt-3">Edit Review</a>
+      <div class="rd-sidebar-card">
+        {% if review.movie.poster_url %}
+          <img src="{{ review.movie.poster_url }}" class="rd-sidebar-poster" alt="{{ review.movie.title }}">
         {% endif %}
+        <div class="rd-sidebar-body">
+          <a href="{% url 'movie_detail' review.movie.tmdb_id %}" class="rd-sidebar-title">{{ review.movie.title }}</a>
+        </div>
+      </div>
+      {% if review.user == request.user %}
+        <a href="{% url 'edit_review' review.id %}" class="rd-edit-btn">
+          <span class="material-icons">edit</span>Edit Review
+        </a>
+      {% endif %}
     </div>
+  </div>
 </div>
 
 <script>
@@ -152,8 +350,10 @@ function voteReview(reviewId, voteType) {
     .then(data => {
         document.getElementById('like-count').textContent = data.likes;
         document.getElementById('dislike-count').textContent = data.dislikes;
-        document.getElementById('like-btn').className = 'btn btn-sm ' + (data.user_vote === 'like' ? 'btn-warning' : 'btn-outline-secondary');
-        document.getElementById('dislike-btn').className = 'btn btn-sm ' + (data.user_vote === 'dislike' ? 'btn-danger' : 'btn-outline-secondary');
+        const likeBtn = document.getElementById('like-btn');
+        const dislikeBtn = document.getElementById('dislike-btn');
+        likeBtn.className = 'rd-vote-btn ' + (data.user_vote === 'like' ? 'active-like' : '');
+        dislikeBtn.className = 'rd-vote-btn ' + (data.user_vote === 'dislike' ? 'active-dislike' : '');
     });
 }
 function getCookie(name) {

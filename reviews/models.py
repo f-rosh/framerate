@@ -7,7 +7,8 @@ from circles.models import Circle
 class Review(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
-    circle = models.ForeignKey(Circle, null=True, blank=True, on_delete=models.SET_NULL)
+    # A review can be tagged to several circles (e.g. a Nolan circle and a Greek mythology circle)
+    circles = models.ManyToManyField(Circle, blank=True)
     rating = models.IntegerField(choices=[(i, str(i)) for i in range(1, 6)])
     body = models.TextField(max_length=5000)
     created_at = models.DateTimeField(auto_now_add=True)

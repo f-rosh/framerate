@@ -11,9 +11,9 @@ class ReviewForm(forms.ModelForm):
 
     class Meta:
         model = Review
-        fields = ['rating', 'circle', 'body']
+        fields = ['rating', 'circles', 'body']
         widgets = {
-            'circle': forms.Select(attrs={'class': 'form-select'}),
+            'circles': forms.CheckboxSelectMultiple,
             'body': forms.Textarea(attrs={
                 'class': 'form-control',
                 'rows': 6,
@@ -23,19 +23,17 @@ class ReviewForm(forms.ModelForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
-        # Only let the user tag a review to a circle they've joined.
-        # When editing, keep the already-tagged circle selectable even if
-        # they later left it.
+        # Only let the user tag circles they've joined. When editing, keep circles the
+        # review is already tagged to selectable even if they later left them.
         from circles.models import Circle
         if user and user.is_authenticated:
-            qs = Circle.objects.filter(memberships__user=user).distinct()
-            if self.instance and self.instance.pk and self.instance.circle_id:
-                qs = qs | Circle.objects.filter(pk=self.instance.circle_id)
-            self.fields['circle'].queryset = qs.distinct()
+            qs = Circle.objects.filter(memberships__user=user)
+            if self.instance and self.instance.pk:
+                qs = qs | Circle.objects.filter(review=self.instance)
+            self.fields['circles'].queryset = qs.distinct().order_by('name')
         else:
-            self.fields['circle'].queryset = Circle.objects.none()
-        self.fields['circle'].required = False
-        self.fields['circle'].empty_label = 'No circle (general review)'
+            self.fields['circles'].queryset = Circle.objects.none()
+        self.fields['circles'].required = False
 
 
 class CommentForm(forms.ModelForm):

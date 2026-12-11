@@ -1,0 +1,59 @@
+# ===========================================================================
+#  FrameRate demo data  —  read by:  python manage.py seed_demo
+#  Edit this file freely. Lines starting with # are ignored. Fields are split on " | ".
+#  Running the command twice is safe: existing users/circles/reviews are skipped.
+# ===========================================================================
+
+[users]
+# username | favorite genres | bio
+aarav_k   | Drama, Thriller          | Malayalam cinema nerd. Will defend Manichitrathazhu to the death.
+meera_nair| Drama, Romance           | Rewatching old classics on weekends.
+rohan_d   | Action, Science Fiction  | Phase 1 to Phase 5, I've watched it all. Ask me anything about the MCU.
+tanvi_s   | Fantasy, Adventure       | Myths, monsters and big epics. Greek mythology is my comfort genre.
+kabir_m   | Action, Comedy           | Popcorn movies only. Rates everything 4 stars.
+
+[circles]
+# name | topic type (genre/director/actor/franchise/theme) | topic value | founder | description
+Mohanlal Movies       | actor     | Mohanlal                   | aarav_k | The Complete Actor's filmography: from Manichitrathazhu to Drishyam to Lucifer. Reviews, rewatches and hot takes.
+MCU Movies            | franchise | Marvel Cinematic Universe  | rohan_d | Every Marvel Studios movie, ranked, argued about and rewatched. Spoilers are fair game after a week.
+Greek Mythology Movies| theme     | Greek mythology            | tanvi_s | Gods, heroes and monsters on screen: Troy, Clash of the Titans, Percy Jackson, The Odyssey and more.
+
+[members]
+# circle | usernames (comma separated). The founder is added automatically.
+Mohanlal Movies        | meera_nair, kabir_m, rohan_d
+MCU Movies             | kabir_m, aarav_k, tanvi_s, meera_nair
+Greek Mythology Movies | rohan_d, kabir_m, meera_nair
+
+[reviews]
+# username | movie title | year | rating 1-5 | circle (or -; several circles separated by commas) | review text
+# Movies are looked up on TMDb when you run the command (skipped with --no-reviews).
+aarav_k    | Drishyam                            | 2013 | 5 | Mohanlal Movies | The screenplay is airtight. Every scene is setup for something you only notice on the second watch.
+meera_nair | Manichitrathazhu                    | 1993 | 5 | Mohanlal Movies | Still the best psychological thriller Malayalam cinema has made. Mohanlal's last twenty minutes are unreal.
+kabir_m    | Lucifer                             | 2019 | 4 | Mohanlal Movies | Pure mass. The slow-burn intro is worth it for the last act.
+rohan_d    | Pulimurugan                         | 2016 | 4 | Mohanlal Movies | Absurdly entertaining. The tiger fight alone is worth the ticket.
+aarav_k    | Narasimham                          | 2000 | 4 | Mohanlal Movies | Peak 2000s star power. The dialogue still gets cheers.
+
+rohan_d    | Avengers: Endgame                   | 2019 | 5 | MCU Movies      | The portal scene. That's the review.
+kabir_m    | Iron Man                            | 2008 | 5 | MCU Movies      | Where it all started, and it still holds up. Downey Jr. carries the entire thing.
+tanvi_s    | Guardians of the Galaxy             | 2014 | 4 | MCU Movies      | The soundtrack, the humour, the found family. Marvel at its most fun.
+meera_nair | Black Panther                       | 2018 | 4 | MCU Movies      | Killmonger is the best villain in the franchise. Wakanda looks incredible.
+aarav_k    | Spider-Man: No Way Home             | 2021 | 5 | MCU Movies      | Fan service that actually earns its emotional payoffs.
+kabir_m    | Thor: Ragnarok                      | 2017 | 5 | MCU Movies      | Taika Waititi turned Thor into a comedy and it just works.
+
+tanvi_s    | Troy                                | 2004 | 4 | Greek Mythology Movies | Brad Pitt's Achilles is great, even if the gods are missing. Peter O'Toole steals every scene.
+rohan_d    | Clash of the Titans                 | 2010 | 3 | Greek Mythology Movies | Big, loud and silly. The Kraken is the best part.
+meera_nair | Percy Jackson & the Olympians: The Lightning Thief | 2010 | 3 | Greek Mythology Movies | Fun idea, but the books are so much better.
+kabir_m    | Immortals                           | 2011 | 3 | Greek Mythology Movies | Gorgeous to look at, nothing to remember afterwards.
+tanvi_s    | Hercules                            | 1997 | 5 | Greek Mythology Movies | The Gospel-choir Muses are an all-time Disney idea. "Go the Distance" gets me every time.
+
+[chat]
+# circle | username | message
+Mohanlal Movies        | aarav_k    | Welcome everyone! Post your favourite Mohanlal movie and why.
+Mohanlal Movies        | meera_nair | Manichitrathazhu, no contest.
+Mohanlal Movies        | kabir_m    | Lucifer for me. Anyone watched L2?
+MCU Movies             | rohan_d    | Hot take thread: which phase was the best?
+MCU Movies             | kabir_m    | Phase 3. Fight me.
+MCU Movies             | tanvi_s    | Phase 1 had the most heart, honestly.
+Greek Mythology Movies | tanvi_s    | Who's excited for Nolan's The Odyssey?
+Greek Mythology Movies | rohan_d    | Already booked tickets. Hoping it gets the gods right.
+Greek Mythology Movies | meera_nair | Reminder that Hercules (1997) is the best Greek myth movie. Don't @ me.

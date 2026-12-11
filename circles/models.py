@@ -10,11 +10,13 @@ class Circle(models.Model):
     DIRECTOR = 'director'
     ACTOR = 'actor'
     FRANCHISE = 'franchise'
+    THEME = 'theme'
     TOPIC_TYPES = [
         (GENRE, 'Genre'),
         (DIRECTOR, 'Director'),
         (ACTOR, 'Actor'),
         (FRANCHISE, 'Franchise'),
+        (THEME, 'Theme'),
     ]
 
     name = models.CharField(max_length=100)

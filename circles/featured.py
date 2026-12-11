@@ -4,6 +4,7 @@
   actor     -> films they star in; more like these
   genre     -> popular films of the genre; critically acclaimed ones
   franchise -> the collection's films; related films (keyword); more like these
+  theme     -> films tagged with the theme on TMDb (e.g. "Greek mythology"); title matches; more like these
 
 Returns a list of groups: [{'label': str, 'movies': [{id,title,year,poster}]}].
 Results are cached for 24h (a failed lookup for 5 min).
@@ -28,6 +29,12 @@ GENRES = {
     'romance': 10749, 'science fiction': 878, 'sci-fi': 878, 'scifi': 878,
     'sci fi': 878, 'thriller': 53, 'war': 10752, 'western': 37,
 }
+
+
+# Names shown to people creating a genre circle (value is matched against GENRES below)
+GENRE_NAMES = ['Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary', 'Drama',
+               'Family', 'Fantasy', 'History', 'Horror', 'Music', 'Mystery', 'Romance',
+               'Science Fiction', 'Thriller', 'War', 'Western']
 
 
 def _get(path, **params):
@@ -168,6 +175,23 @@ def _franchise(name, seen):
     return groups
 
 
+def _theme(value, seen):
+    groups = []
+    keywords = (_get('/search/keyword', query=value) or {}).get('results') or []
+    if keywords:
+        ids = '|'.join(str(k['id']) for k in keywords[:3])
+        data = _get('/discover/movie', with_keywords=ids, sort_by='popularity.desc')
+        groups.append(_group(f'About {value}', (data or {}).get('results'), seen))
+        top = _get('/discover/movie', with_keywords=ids, sort_by='vote_average.desc',
+                   **{'vote_count.gte': 300})
+        groups.append(_group('Best rated', (top or {}).get('results'), seen))
+    found = (_get('/search/movie', query=value) or {}).get('results') or []
+    groups.append(_group(f'Movies matching “{value}”', found, seen, limit=10))
+    seed = [m['id'] for g in groups if g for m in g['movies'][:1]]
+    groups.append(_group('More like these', _recommendations(seed[:2]), seen))
+    return groups
+
+
 def build_featured(topic_type, topic_value):
     value = (topic_value or '').strip()
     if not value:
@@ -177,6 +201,8 @@ def build_featured(topic_type, topic_value):
         groups = _director(value, seen)
     elif topic_type == 'actor':
         groups = _actor(value, seen)
+    elif topic_type == 'theme':
+        groups = _theme(value, seen)
     elif topic_type == 'genre':
         groups = _genre(value, seen) or _franchise(value, seen)
     else:

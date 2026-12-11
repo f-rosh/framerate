@@ -35,9 +35,13 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Topic value</label>
+                        <label class="form-label">Topic value <span id="topic-label" class="text-muted small"></span></label>
                         {{ form.topic_value }}
-                        <div class="form-text">The specific genre, director, actor, or franchise.</div>
+                        {% if form.topic_value.errors %}<div class="text-danger small">{{ form.topic_value.errors|join:", " }}</div>{% endif %}
+                        <div class="form-text" id="topic-help">The specific genre, director, actor, franchise or theme.</div>
+                        <datalist id="genre-options">
+                            {% for g in genre_names %}<option value="{{ g }}">{% endfor %}
+                        </datalist>
                     </div>
 
                     <div class="mb-3">
@@ -68,4 +72,29 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    // What to type in "Topic value" depends on the topic type
+    var HINTS = {
+        genre:     ['Horror', 'Pick a genre — it decides which movies get featured on the circle page.'],
+        director:  ['Christopher Nolan', "A director's full name. Featured: their films and actors they work with often."],
+        actor:     ['Mohanlal', "An actor's full name. Featured: films they star in and similar ones."],
+        franchise: ['Marvel Cinematic Universe', 'A movie series or universe, e.g. Spider-Man, Harry Potter, MCU.'],
+        theme:     ['Greek mythology', 'A subject or setting that cuts across directors and actors, e.g. Space travel, Heist, World War II.']
+    };
+    var type = document.getElementById('{{ form.topic_type.id_for_label }}');
+    var val = document.getElementById('{{ form.topic_value.id_for_label }}');
+    var help = document.getElementById('topic-help'), lbl = document.getElementById('topic-label');
+    function update() {
+        var h = HINTS[type.value]; if (!h) return;
+        val.placeholder = 'e.g. ' + h[0]; help.textContent = h[1];
+        lbl.textContent = '(' + type.options[type.selectedIndex].text.toLowerCase() + ')';
+        if (type.value === 'genre') val.setAttribute('list', 'genre-options'); else val.removeAttribute('list');
+    }
+    type.addEventListener('change', update); update();
+})();
+</script>
 {% endblock %}

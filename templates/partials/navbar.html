@@ -1,7 +1,17 @@
+<style>
+/* Star accent on the FrameRate wordmark */
+.fr-brand-star {
+    color: #E5B143;
+    font-size: 1.25em;
+    vertical-align: -0.18em;
+    margin-right: 5px;
+}
+@media (max-width: 991px) { .fr-brand-star { font-size: 1.1em; margin-right: 4px; } }
+</style>
 <nav class="fr-nav navbar navbar-expand-lg navbar-dark sticky-top">
     <div class="container">
         <!-- Logo -->
-        <a class="fr-brand navbar-brand" href="{% url 'home' %}">FrameRate</a>
+        <a class="fr-brand navbar-brand" href="{% url 'home' %}"><span class="material-icons fr-brand-star">star</span>FrameRate</a>
 
         <button class="navbar-toggler border-0" type="button"
                 data-bs-toggle="collapse" data-bs-target="#fr-nav-collapse"

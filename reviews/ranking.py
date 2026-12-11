@@ -52,7 +52,7 @@ def order_reviews(qs, sort='top'):
 def ranked_reviews(qs, sort='top', window='all'):
     sort = sort if sort in SORTS else 'top'
     window = window if window in WINDOWS else 'all'
-    return order_reviews(annotate_votes(qs, window), sort)
+    return order_reviews(annotate_votes(qs, window), sort).prefetch_related('circles')
 
 
 def attach_user_votes(reviews, user):

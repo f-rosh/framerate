@@ -40,7 +40,7 @@ def home_view(request):
     now = timezone.now()
     week_ago = now - timedelta(days=7)
     review_qs = Review.objects.select_related(
-        'user', 'user__profile', 'movie', 'circle')
+        'user', 'user__profile', 'movie')
 
     # 1. Trending banner carousel
     banner = get_trending_banner(limit=5) or _fallback_banner()
@@ -74,7 +74,7 @@ def home_view(request):
     )
     for c in circle_slides:
         top = ranked_reviews(
-            review_qs.filter(circle=c), 'top', 'month').first()
+            review_qs.filter(circles=c), 'top', 'month').first()
         c.top_review = top
 
     # 5a. From your circles (or circles to join, if you're not in any)
@@ -86,7 +86,7 @@ def home_view(request):
     suggested = []
     if my_circle_ids:
         my_feed = attach_user_votes(
-            ranked_reviews(review_qs.filter(circle_id__in=my_circle_ids), 'new', 'all')[:4],
+            ranked_reviews(review_qs.filter(pk__in=Review.circles.through.objects.filter(circle_id__in=my_circle_ids).values('review_id')), 'new', 'all')[:4],
             request.user)
     else:
         suggested = list(
@@ -132,17 +132,44 @@ def search_results_view(request):
 
 
 def movie_detail_view(request, tmdb_id):
-    """Movie detail page with TMDb data + community reviews."""
+    """Movie detail page with TMDb data + community reviews.
+
+    Reviews are shown behind tabs (Popular / Latest / Controversial), same
+    pattern as the main review list page. Default tab is Popular.
+    """
     movie_data = get_movie_detail(tmdb_id)
     if not movie_data:
         return render(request, 'movies/movie_not_found.html', status=404)
 
     movie = movie_data['movie']
-    reviews = Review.objects.filter(movie=movie).order_by('-created_at')
+    base_qs = Review.objects.select_related(
+        'user', 'user__profile', 'movie'
+    ).filter(movie=movie)
 
-    agg = reviews.aggregate(avg=Avg('rating'), count=Count('pk'))
+    agg = base_qs.aggregate(avg=Avg('rating'), count=Count('pk'))
     community_avg = round(agg['avg'], 1) if agg['avg'] is not None else None
     community_count = agg['count']
+
+    # Tabs: (key, label, sort) — capped at 5 per tab so the page stays readable.
+    REVIEW_TABS = [
+        ('popular', 'Popular', 'Top Reviews of all-time'),
+        ('latest', 'Latest', 'Recently Made Reviews'),
+        ('controversial', 'Controversial', 'Reviews with Contrasting Values'),
+    ]
+    tab = request.GET.get('tab', 'popular')
+    if tab not in [t[0] for t in REVIEW_TABS]:
+        tab = 'popular'
+
+    if tab == 'latest':
+        reviews = attach_user_votes(
+            ranked_reviews(base_qs, 'new', 'all')[:5], request.user)
+    elif tab == 'controversial':
+        reviews = attach_user_votes(
+            ranked_reviews(base_qs, 'controversial', 'all').filter(
+                w_controversy__gt=0)[:5], request.user)
+    else:  # popular
+        reviews = attach_user_votes(
+            ranked_reviews(base_qs, 'top', 'all')[:5], request.user)
 
     in_watchlist = (
         request.user.is_authenticated
@@ -154,6 +181,9 @@ def movie_detail_view(request, tmdb_id):
         'movie_data': movie_data,
         'movie': movie,
         'reviews': reviews,
+        'review_tabs': REVIEW_TABS,
+        'tab': tab,
+        'tab_help': next(t[2] for t in REVIEW_TABS if t[0] == tab),
         'community_avg': community_avg,
         'community_count': community_count,
     })
